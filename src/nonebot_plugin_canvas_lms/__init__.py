@@ -12,13 +12,34 @@ from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.check import check_canvas_access
 from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
-from nonebot_plugin_canvas_lms.parser import canvas_parser
+from nonebot_plugin_canvas_lms.parser import add_subcommand, canvas_parser
 from nonebot_plugin_canvas_lms.user import CanvasError, get_current_user
 
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
+CanvasHandler = Callable[[Namespace], Awaitable[None]]
 
-async def reply_canvas_user() -> None:
+CANVAS_HANDLERS: dict[str, CanvasHandler] = {}
+
+
+def canvas_subcommand(name: str, help: str) -> Callable[[CanvasHandler], CanvasHandler]:
+    """注册 `/canvas <name>` 子命令及其处理函数。
+
+    :param name: 子命令名。
+    :param help: 子命令帮助文本。
+    :returns: 装饰器。
+    """
+
+    def decorator(handler: CanvasHandler) -> CanvasHandler:
+        add_subcommand(name, help)
+        CANVAS_HANDLERS[name] = handler
+        return handler
+
+    return decorator
+
+
+@canvas_subcommand("user", help="show the current Canvas user name and id")
+async def reply_canvas_user(args: Namespace) -> None:
     """回复当前 Canvas 用户的用户名与 id。"""
     try:
         user = await get_current_user(get_canvas_config())
@@ -32,11 +53,6 @@ async def reply_canvas_user() -> None:
     await canvas_cmd.finish(f"Canvas user: {user.name} (id={user.id})")
 
 
-CANVAS_HANDLERS: dict[str, Callable[[], Awaitable[None]]] = {
-    "user": reply_canvas_user,
-}
-
-
 @canvas_cmd.handle()
 async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
     """按子命令分发 `/canvas <subcommand>`。"""
@@ -48,7 +64,6 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
         await canvas_cmd.finish(
             f"Unknown subcommand: {subcommand}\nAvailable: {', '.join(CANVAS_HANDLERS)}"
         )
-    await handler()
-
+    await handler(args)
 
 get_driver().on_startup(check_canvas_access)
