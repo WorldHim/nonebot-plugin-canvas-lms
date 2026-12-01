@@ -41,15 +41,7 @@ def canvas_subcommand(name: str, help: str) -> Callable[[CanvasHandler], CanvasH
 @canvas_subcommand("user", help="show the current Canvas user name and id")
 async def reply_canvas_user(args: Namespace) -> None:
     """回复当前 Canvas 用户的用户名与 id。"""
-    try:
-        user = await get_current_user(get_canvas_config())
-    except ConfigError as error:
-        logger.error(f"Canvas config invalid: {error}")
-        await canvas_cmd.finish(str(error))
-    except CanvasError as error:
-        logger.warning(f"Canvas request failed: {error}")
-        await canvas_cmd.finish(str(error))
-
+    user = await get_current_user(get_canvas_config())
     await canvas_cmd.finish(f"Canvas user: {user.name} (id={user.id})")
 
 
@@ -64,6 +56,13 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
         await canvas_cmd.finish(
             f"Unknown subcommand: {subcommand}\nAvailable: {', '.join(CANVAS_HANDLERS)}"
         )
-    await handler(args)
+    try:
+        await handler(args)
+    except ConfigError as error:
+        logger.error(f"Canvas config invalid: {error}")
+        await canvas_cmd.finish(str(error))
+    except CanvasError as error:
+        logger.warning(f"Canvas request failed: {error}")
+        await canvas_cmd.finish(str(error))
 
 get_driver().on_startup(check_canvas_access)
