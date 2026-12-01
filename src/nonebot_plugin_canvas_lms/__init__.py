@@ -44,7 +44,7 @@ async def reply_canvas_user(args: Namespace) -> None:
     try:
         user = await get_current_user(get_canvas_config())
     except ConfigError as error:
-        logger.error(f"Canvas config invaild: {error}")
+        logger.error(f"Canvas config invalid: {error}")
         await canvas_cmd.finish(str(error))
     except CanvasError as error:
         logger.warning(f"Canvas request failed: {error}")
