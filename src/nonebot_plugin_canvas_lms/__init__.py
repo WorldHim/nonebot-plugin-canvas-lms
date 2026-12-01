@@ -12,8 +12,9 @@ from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.check import check_canvas_access
 from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
+from nonebot_plugin_canvas_lms.errors import CanvasError
 from nonebot_plugin_canvas_lms.parser import add_subcommand, canvas_parser
-from nonebot_plugin_canvas_lms.user import CanvasError, get_current_user
+from nonebot_plugin_canvas_lms.user import get_current_user
 
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
@@ -50,7 +51,7 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
     """按子命令分发 `/canvas <subcommand>`。"""
     if isinstance(args, ParserExit):
         await canvas_cmd.finish(args.message or "Invalid arguments")
-    subcommand = args.subcommand
+    subcommand = args.subcommand or "user"
     handler = CANVAS_HANDLERS.get(subcommand)
     if handler is None:
         await canvas_cmd.finish(
