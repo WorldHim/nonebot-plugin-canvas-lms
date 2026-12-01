@@ -12,6 +12,7 @@ from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.check import check_canvas_access
 from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
+from nonebot_plugin_canvas_lms.course import list_courses
 from nonebot_plugin_canvas_lms.errors import CanvasError
 from nonebot_plugin_canvas_lms.parser import add_subcommand, canvas_parser
 from nonebot_plugin_canvas_lms.user import get_current_user
@@ -46,6 +47,13 @@ async def reply_canvas_user(args: Namespace) -> None:
     await canvas_cmd.finish(f"Canvas user: {user.name} (id={user.id})")
 
 
+@canvas_subcommand("courses", help="list the courses of the current user")
+async def reply_courses_list(args: Namespace) -> None:
+    """回复当前 Canvas 用户的课程列表。"""
+    courses = await list_courses(get_canvas_config())
+    await canvas_cmd.finish("Courses:\n" + "\n".join(str(c) for c in courses))
+
+
 @canvas_cmd.handle()
 async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
     """按子命令分发 `/canvas <subcommand>`。"""
@@ -65,5 +73,6 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
     except CanvasError as error:
         logger.warning(f"Canvas request failed: {error}")
         await canvas_cmd.finish(str(error))
+
 
 get_driver().on_startup(check_canvas_access)
