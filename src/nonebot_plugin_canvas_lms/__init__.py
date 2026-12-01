@@ -5,7 +5,6 @@ from nonebot import get_driver, logger, on_shell_command
 from nonebot.exception import ParserExit
 from nonebot.params import ShellCommandArgs
 from nonebot.plugin import require
-from nonebot.rule import ArgumentParser
 
 require("nonebot_plugin_apscheduler")
 require("nonebot_plugin_localstore")
@@ -13,12 +12,8 @@ from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.check import check_canvas_access
 from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
+from nonebot_plugin_canvas_lms.parser import canvas_parser
 from nonebot_plugin_canvas_lms.user import CanvasError, get_current_user
-
-canvas_parser = ArgumentParser("canvas")
-canvas_parser.set_defaults(subcommand="user")
-canvas_subparsers = canvas_parser.add_subparsers(dest="subcommand")
-canvas_subparsers.add_parser("user", help="show the current Canvas user name and id")
 
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
