@@ -5,6 +5,7 @@ from nonebot import get_driver, logger, on_shell_command
 from nonebot.exception import ParserExit
 from nonebot.params import ShellCommandArgs
 from nonebot.plugin import require
+from nonebot.rule import ArgumentParser
 
 require("nonebot_plugin_apscheduler")
 require("nonebot_plugin_localstore")
@@ -20,20 +21,28 @@ from nonebot_plugin_canvas_lms.user import get_current_user
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
 CanvasHandler = Callable[[Namespace], Awaitable[None]]
+AddArguments = Callable[[ArgumentParser], None]
 
 CANVAS_HANDLERS: dict[str, CanvasHandler] = {}
 
 
-def canvas_subcommand(name: str, help: str) -> Callable[[CanvasHandler], CanvasHandler]:
+def canvas_subcommand(
+    name: str,
+    help: str,
+    add_arguments: AddArguments | None = None,
+) -> Callable[[CanvasHandler], CanvasHandler]:
     """注册 `/canvas <name>` 子命令及其处理函数。
 
     :param name: 子命令名。
     :param help: 子命令帮助文本。
+    :param add_arguments: 为子命令添加参数回调，接收子命令解析器。
     :returns: 装饰器。
     """
 
     def decorator(handler: CanvasHandler) -> CanvasHandler:
-        add_subcommand(name, help)
+        parser = add_subcommand(name, help)
+        if add_arguments is not None:
+            add_arguments(parser)
         CANVAS_HANDLERS[name] = handler
         return handler
 
