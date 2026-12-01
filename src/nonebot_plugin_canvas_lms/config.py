@@ -14,7 +14,7 @@ def get_canvas_config() -> Config:
     """获取插件配置。
 
     :returns: 当前配置。
-    :raise ValueError: 配置项缺失。
+    :raise ConfigError: 配置项缺失。
     """
     config = get_plugin_config(Config)
     if not str(config.canvas_base_url).strip():
