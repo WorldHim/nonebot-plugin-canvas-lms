@@ -18,4 +18,6 @@ async def list_assignments(
 
 
 def format_assignments(assignments: list[Assignment]) -> str:
+    if not assignments:
+        return "Nothing there."
     return "\n".join(str(a) for a in assignments)
