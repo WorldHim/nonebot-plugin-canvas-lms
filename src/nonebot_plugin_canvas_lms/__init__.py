@@ -9,16 +9,17 @@ from nonebot.rule import ArgumentParser
 
 require("nonebot_plugin_apscheduler")
 require("nonebot_plugin_localstore")
+from nonebot.adapters.qq import MessageSegment
 from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.assignment import format_assignments, list_assignments
-from nonebot_plugin_canvas_lms.utils.check import check_canvas_access
 from nonebot_plugin_canvas_lms.course import format_courses, list_courses
-from nonebot_plugin_canvas_lms.utils.parser import add_subcommand, canvas_parser
 from nonebot_plugin_canvas_lms.todo import get_todo_list
 from nonebot_plugin_canvas_lms.user import get_current_user
+from nonebot_plugin_canvas_lms.utils.check import check_canvas_access
 from nonebot_plugin_canvas_lms.utils.config import ConfigError, get_canvas_config
 from nonebot_plugin_canvas_lms.utils.errors import CanvasError
+from nonebot_plugin_canvas_lms.utils.parser import add_subcommand, canvas_parser
 
 TIME_FORMAT = "%A, %B %d"
 
@@ -64,7 +65,12 @@ async def reply_canvas_user(args: Namespace) -> None:
 async def reply_courses_list(args: Namespace) -> None:
     """回复当前 Canvas 用户的课程列表。"""
     courses = await list_courses(get_canvas_config())
-    await canvas_cmd.finish("Courses:\n" + format_courses(courses))
+    await canvas_cmd.finish(
+        MessageSegment.markdown(
+            "# Courses:\n"
+            + format_courses(courses)
+        )
+    )
 
 
 @canvas_subcommand("todo", help="show todo list")
@@ -78,7 +84,10 @@ async def reply_todo_list(args: Namespace) -> None:
         if isinstance(getattr(item, "assignment", None), dict)
     ]
     await canvas_cmd.finish(
-        "Todo:\n" + format_assignments(assignments, config.timezone, TIME_FORMAT)
+        MessageSegment.markdown(
+            "# Todo:\n"
+            + format_assignments(assignments, config.timezone, TIME_FORMAT)
+        )
     )
 
 
@@ -110,9 +119,11 @@ async def reply_assignments(args: Namespace) -> None:
     config = get_canvas_config()
     assignments = await list_assignments(config, args.course_id, args.bucket)
     await canvas_cmd.finish(
-        "Assignments:\n" + format_assignments(assignments, config.timezone, TIME_FORMAT)
+        MessageSegment.markdown(
+            "# Assignments:\n"
+            + format_assignments(assignments, config.timezone, TIME_FORMAT)
+        )
     )
-
 
 @canvas_cmd.handle()
 async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:

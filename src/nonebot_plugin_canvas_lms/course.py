@@ -21,4 +21,4 @@ def format_courses(courses: list[Course]) -> str:
     """
     if not courses:
         return "Nothing there."
-    return "\n".join(str(c) for c in courses)
+    return "\n".join("- " + str(c) for c in courses)
