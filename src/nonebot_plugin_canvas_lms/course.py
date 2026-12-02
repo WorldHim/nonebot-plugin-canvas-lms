@@ -10,7 +10,7 @@ async def list_courses(config: Config) -> list[Course]:
     :param config: 配置项。
     :returns: 课程列表。
     """
-    return await run_canvas_call(config, lambda canvas: list(canvas.get_courses()))
+    return await run_canvas_call(config, lambda canvas: list(canvas.get_courses(include=["html_url"])))
 
 
 def format_courses(courses: list[Course]) -> str:
@@ -21,4 +21,4 @@ def format_courses(courses: list[Course]) -> str:
     """
     if not courses:
         return "Nothing there."
-    return "\n".join("- " + str(c) for c in courses)
+    return "\n".join(f"- [{c.name}]({c.html_url}) ({c.id})" for c in courses)
