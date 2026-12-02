@@ -5,6 +5,8 @@ from nonebot import logger
 from nonebot.plugin import get_plugin_config
 from pydantic import BaseModel, HttpUrl, SecretStr, field_validator
 
+from nonebot_plugin_canvas_lms.utils.errors import CanvasConfigError
+
 
 class Config(BaseModel):
     canvas_base_url: HttpUrl
@@ -29,10 +31,6 @@ class Config(BaseModel):
         return self.tz or datetime.now().astimezone().tzinfo or timezone.utc
 
 
-class ConfigError(Exception):
-    """Canvas 未配置完整。"""
-
-
 def get_canvas_config() -> Config:
     """获取插件配置。
 
@@ -41,7 +39,7 @@ def get_canvas_config() -> Config:
     """
     config = get_plugin_config(Config)
     if not str(config.canvas_base_url).strip():
-        raise ConfigError("CANVAS_BASE_URL must not be empty")
+        raise CanvasConfigError("CANVAS_BASE_URL must not be empty")
     if not config.canvas_access_token.get_secret_value().strip():
-        raise ConfigError("CANVAS_ACCESS_TOKEN must not be empty")
+        raise CanvasConfigError("CANVAS_ACCESS_TOKEN must not be empty")
     return config

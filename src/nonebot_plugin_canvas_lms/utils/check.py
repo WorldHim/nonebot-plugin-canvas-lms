@@ -9,7 +9,7 @@ from nonebot_plugin_canvas_lms.utils.errors import (
 )
 
 
-async def check_canvas_access() -> None:
+async def check_canvas_token() -> None:
     """检查 Canvas Access Token 有效性。
 
     :raise RuntimeError: Access Token 无效。

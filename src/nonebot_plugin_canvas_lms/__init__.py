@@ -12,30 +12,30 @@ require("nonebot_plugin_localstore")
 from nonebot.adapters.qq import MessageSegment
 from nonebot_plugin_apscheduler import scheduler
 
-from nonebot_plugin_canvas_lms.announcement import format_announcements, get_announcements
+from nonebot_plugin_canvas_lms.announcement import format_announcements, list_announcements
 from nonebot_plugin_canvas_lms.assignment import format_assignments, list_assignments
 from nonebot_plugin_canvas_lms.course import format_courses, list_courses
-from nonebot_plugin_canvas_lms.todo import get_todo_list
+from nonebot_plugin_canvas_lms.todo import list_todo
 from nonebot_plugin_canvas_lms.user import get_current_user
-from nonebot_plugin_canvas_lms.utils.check import check_canvas_access
-from nonebot_plugin_canvas_lms.utils.config import ConfigError, get_canvas_config
-from nonebot_plugin_canvas_lms.utils.errors import CanvasError
-from nonebot_plugin_canvas_lms.utils.parser import add_subcommand, canvas_parser
+from nonebot_plugin_canvas_lms.utils.check import check_canvas_token
+from nonebot_plugin_canvas_lms.utils.config import get_canvas_config
+from nonebot_plugin_canvas_lms.utils.errors import CanvasConfigError, CanvasError
+from nonebot_plugin_canvas_lms.utils.parser import add_subcommand_parser, canvas_parser
 
 TIME_FORMAT = "%A, %B %d"
 
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
 CanvasHandler = Callable[[Namespace], Awaitable[None]]
-AddArguments = Callable[[ArgumentParser], None]
+ArgumentsAdder = Callable[[ArgumentParser], None]
 
-CANVAS_HANDLERS: dict[str, CanvasHandler] = {}
+SUBCOMMAND_HANDLERS: dict[str, CanvasHandler] = {}
 
 
-def canvas_subcommand(
+def register_subcommand(
     name: str,
     help: str,
-    add_arguments: AddArguments | None = None,
+    add_arguments: ArgumentsAdder | None = None,
 ) -> Callable[[CanvasHandler], CanvasHandler]:
     """注册 ``/canvas <name>`` 子命令及其处理函数。
 
@@ -46,24 +46,24 @@ def canvas_subcommand(
     """
 
     def decorator(handler: CanvasHandler) -> CanvasHandler:
-        parser = add_subcommand(name, help)
+        parser = add_subcommand_parser(name, help)
         if add_arguments is not None:
             add_arguments(parser)
-        CANVAS_HANDLERS[name] = handler
+        SUBCOMMAND_HANDLERS[name] = handler
         return handler
 
     return decorator
 
 
-@canvas_subcommand("user", help="show the current Canvas user name and id")
-async def reply_canvas_user(args: Namespace) -> None:
+@register_subcommand("user", help="show the current Canvas user name and id")
+async def reply_user(args: Namespace) -> None:
     """回复当前 Canvas 用户的用户名与 id。"""
     user = await get_current_user(get_canvas_config())
     await canvas_cmd.finish(f"Canvas user: {user.name} (id={user.id})")
 
 
-@canvas_subcommand("courses", help="list the courses of the current user")
-async def reply_courses_list(args: Namespace) -> None:
+@register_subcommand("courses", help="list the courses of the current user")
+async def reply_courses(args: Namespace) -> None:
     """回复当前 Canvas 用户的课程列表。"""
     courses = await list_courses(get_canvas_config())
     await canvas_cmd.finish(
@@ -74,11 +74,11 @@ async def reply_courses_list(args: Namespace) -> None:
     )
 
 
-@canvas_subcommand("todo", help="show todo list")
-async def reply_todo_list(args: Namespace) -> None:
+@register_subcommand("todo", help="show todo list")
+async def reply_todo(args: Namespace) -> None:
     """回复当前 Canvas 用户的待办列表。"""
     config = get_canvas_config()
-    todo = await get_todo_list(config)
+    todo = await list_todo(config)
     assignments = [
         item.assignment
         for item in todo
@@ -92,12 +92,12 @@ async def reply_todo_list(args: Namespace) -> None:
     )
 
 
-@canvas_subcommand("announcements", help="show announcements")
+@register_subcommand("announcements", help="show announcements")
 async def reply_announcements(args: Namespace) -> None:
     """回复当前 Canvas 用户的待办列表；默认取过去十四天到未来十四天内。"""
     config = get_canvas_config()
     courses = await list_courses(config)
-    announcements = await get_announcements(config, [c.id for c in courses])
+    announcements = await list_announcements(config, [c.id for c in courses])
     await canvas_cmd.finish(
         MessageSegment.markdown(
             "# Announcements:\n"
@@ -124,7 +124,7 @@ def _add_assignment_arguments(parser: ArgumentParser) -> None:
     )
 
 
-@canvas_subcommand(
+@register_subcommand(
     "assignments",
     help="list the assignments of the selected course",
     add_arguments=_add_assignment_arguments,
@@ -146,14 +146,14 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
     if isinstance(args, ParserExit):
         await canvas_cmd.finish(args.message or "Invalid arguments")
     subcommand = args.subcommand or "user"
-    handler = CANVAS_HANDLERS.get(subcommand)
+    handler = SUBCOMMAND_HANDLERS.get(subcommand)
     if handler is None:
         await canvas_cmd.finish(
-            f"Unknown subcommand: {subcommand}\nAvailable: {', '.join(CANVAS_HANDLERS)}"
+            f"Unknown subcommand: {subcommand}\nAvailable: {', '.join(SUBCOMMAND_HANDLERS)}"
         )
     try:
         await handler(args)
-    except ConfigError as error:
+    except CanvasConfigError as error:
         logger.error(f"Canvas config invalid: {error}")
         await canvas_cmd.finish(str(error))
     except CanvasError as error:
@@ -161,4 +161,4 @@ async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
         await canvas_cmd.finish(str(error))
 
 
-get_driver().on_startup(check_canvas_access)
+get_driver().on_startup(check_canvas_token)

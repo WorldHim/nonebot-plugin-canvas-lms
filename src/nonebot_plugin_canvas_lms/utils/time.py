@@ -1,7 +1,7 @@
-from datetime import datetime, timezone, tzinfo, UTC
+from datetime import datetime, tzinfo, UTC
 
 
-def format_date(date: str | None, tz: tzinfo, fmt: str) -> str:
+def format_datetime(date: str | None, tz: tzinfo, fmt: str) -> str:
     """把 ISO8601 格式时间转换为指定时区的易读时间。
 
     :param date: ISO8601 格式时间。

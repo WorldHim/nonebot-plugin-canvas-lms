@@ -1,3 +1,7 @@
+class CanvasConfigError(Exception):
+    """Canvas 未配置完整。"""
+
+
 class CanvasError(Exception):
     """Canvas 访问失败。"""
 

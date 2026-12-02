@@ -4,7 +4,7 @@ from nonebot_plugin_canvas_lms.client import run_canvas_call
 from nonebot_plugin_canvas_lms.utils.config import Config
 
 
-async def get_announcements(config: Config, course_ids: list[int]) -> list[DiscussionTopic]:
+async def list_announcements(config: Config, course_ids: list[int]) -> list[DiscussionTopic]:
     """列出指定课程公告。
 
     :param config: 配置项。

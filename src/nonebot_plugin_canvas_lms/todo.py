@@ -4,7 +4,7 @@ from nonebot_plugin_canvas_lms.client import run_canvas_call
 from nonebot_plugin_canvas_lms.utils.config import Config
 
 
-async def get_todo_list(config: Config) -> list[Todo]:
+async def list_todo(config: Config) -> list[Todo]:
     """异步获取仪表板待办事项。
 
     :param config: 配置项。
