@@ -15,3 +15,7 @@ async def list_assignments(
     :returns: 作业列表。
     """
     return await run_canvas_call(config, lambda canvas: list(canvas.get_course(course_id).get_assignments(bucket=bucket)),)
+
+
+def format_assignments(assignments: list[Assignment]) -> str:
+    return "\n".join(str(a) for a in assignments)

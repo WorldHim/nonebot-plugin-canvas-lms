@@ -11,10 +11,10 @@ require("nonebot_plugin_apscheduler")
 require("nonebot_plugin_localstore")
 from nonebot_plugin_apscheduler import scheduler
 
-from nonebot_plugin_canvas_lms.assignment import list_assignments
+from nonebot_plugin_canvas_lms.assignment import format_assignments, list_assignments
 from nonebot_plugin_canvas_lms.check import check_canvas_access
 from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
-from nonebot_plugin_canvas_lms.course import list_courses
+from nonebot_plugin_canvas_lms.course import format_courses, list_courses
 from nonebot_plugin_canvas_lms.errors import CanvasError
 from nonebot_plugin_canvas_lms.parser import add_subcommand, canvas_parser
 from nonebot_plugin_canvas_lms.user import get_current_user
@@ -61,7 +61,7 @@ async def reply_canvas_user(args: Namespace) -> None:
 async def reply_courses_list(args: Namespace) -> None:
     """回复当前 Canvas 用户的课程列表。"""
     courses = await list_courses(get_canvas_config())
-    await canvas_cmd.finish("Courses:\n" + "\n".join(str(c) for c in courses))
+    await canvas_cmd.finish("Courses:\n" + format_courses(courses))
 
 
 def _add_assignment_arguments(parser: ArgumentParser) -> None:
@@ -90,7 +90,7 @@ def _add_assignment_arguments(parser: ArgumentParser) -> None:
 async def reply_assignments(args: Namespace) -> None:
     """回复指定课程的作业列表。"""
     assignments = await list_assignments(get_canvas_config(), args.course_id, args.bucket)
-    await canvas_cmd.finish("Assignments:\n" + "\n".join(str(a) for a in assignments))
+    await canvas_cmd.finish("Assignments:\n" + format_assignments(assignments))
 
 
 @canvas_cmd.handle()

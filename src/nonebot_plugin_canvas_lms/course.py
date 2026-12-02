@@ -11,3 +11,7 @@ async def list_courses(config: Config) -> list[Course]:
     :returns: 课程列表。
     """
     return await run_canvas_call(config, lambda canvas: list(canvas.get_courses()))
+
+
+def format_courses(courses: list[Course]) -> str:
+    return "\n".join(str(c) for c in courses)
