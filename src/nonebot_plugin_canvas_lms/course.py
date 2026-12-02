@@ -14,6 +14,11 @@ async def list_courses(config: Config) -> list[Course]:
 
 
 def format_courses(courses: list[Course]) -> str:
+    """格式化课程列表。
+
+    :param assignment: 课程列表。
+    :returns: 格式化后的课程列表。
+    """
     if not courses:
         return "Nothing there."
     return "\n".join(str(c) for c in courses)

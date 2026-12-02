@@ -18,6 +18,11 @@ async def list_assignments(
 
 
 def format_assignments(assignments: list[Assignment]) -> str:
+    """格式化作业列表。
+
+    :param assignment: 作业列表。
+    :returns: 格式化后的作业列表。
+    """
     if not assignments:
         return "Nothing there."
     return "\n".join(str(a) for a in assignments)
