@@ -12,6 +12,7 @@ require("nonebot_plugin_localstore")
 from nonebot.adapters.qq import MessageSegment
 from nonebot_plugin_apscheduler import scheduler
 
+from nonebot_plugin_canvas_lms.announcement import format_announcements, get_announcements
 from nonebot_plugin_canvas_lms.assignment import format_assignments, list_assignments
 from nonebot_plugin_canvas_lms.course import format_courses, list_courses
 from nonebot_plugin_canvas_lms.todo import get_todo_list
@@ -87,6 +88,20 @@ async def reply_todo_list(args: Namespace) -> None:
         MessageSegment.markdown(
             "# Todo:\n"
             + format_assignments(assignments, config.timezone, TIME_FORMAT)
+        )
+    )
+
+
+@canvas_subcommand("announcements", help="show announcements")
+async def reply_announcements(args: Namespace) -> None:
+    """回复当前 Canvas 用户的待办列表；默认取过去十四天到未来十四天内。"""
+    config = get_canvas_config()
+    courses = await list_courses(config)
+    announcements = await get_announcements(config, [c.id for c in courses])
+    await canvas_cmd.finish(
+        MessageSegment.markdown(
+            "# Announcements:\n"
+            + format_announcements(announcements)
         )
     )
 

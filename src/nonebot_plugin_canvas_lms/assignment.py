@@ -48,7 +48,7 @@ def format_assignments(
     if not assignments:
         return "Nothing there."
     return "\n".join(
-        f"- [{get_assignment_value(a, 'name') or 'Unknown'}]({get_assignment_value(a, 'html_url') or ''}) — "
+        f"- [{get_assignment_value(a, 'name') or 'Unknown'}]({get_assignment_value(a, 'html_url')}) — "
         f"due {format_date(get_assignment_value(a, 'due_at'), tz, fmt)}"
         for a in assignments
     )
