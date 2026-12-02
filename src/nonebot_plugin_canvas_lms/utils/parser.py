@@ -6,7 +6,7 @@ canvas_subparsers = canvas_parser.add_subparsers(dest="subcommand")
 
 
 def add_subcommand(name: str, help: str) -> ArgumentParser:
-    """注册 `/canvas <name>` 子命令。
+    """注册 ``/canvas <name>`` 子命令。
 
     :param name: 子命令名。
     :param help: 子命令帮助文本。

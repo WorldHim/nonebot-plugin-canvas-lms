@@ -9,8 +9,8 @@ from canvasapi.exceptions import (
     Unauthorized,
 )
 
-from nonebot_plugin_canvas_lms.config import Config
-from nonebot_plugin_canvas_lms.errors import (
+from nonebot_plugin_canvas_lms.utils.config import Config
+from nonebot_plugin_canvas_lms.utils.errors import (
     CanvasAuthError,
     CanvasError,
     CanvasUnavailableError,

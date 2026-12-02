@@ -1,12 +1,12 @@
 from nonebot import logger
 
-from nonebot_plugin_canvas_lms.config import get_canvas_config
-from nonebot_plugin_canvas_lms.errors import (
+from nonebot_plugin_canvas_lms.user import get_current_user
+from nonebot_plugin_canvas_lms.utils.config import get_canvas_config
+from nonebot_plugin_canvas_lms.utils.errors import (
     CanvasAuthError,
     CanvasError,
     CanvasUnavailableError,
 )
-from nonebot_plugin_canvas_lms.user import get_current_user
 
 
 async def check_canvas_access() -> None:

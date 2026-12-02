@@ -12,12 +12,15 @@ require("nonebot_plugin_localstore")
 from nonebot_plugin_apscheduler import scheduler
 
 from nonebot_plugin_canvas_lms.assignment import format_assignments, list_assignments
-from nonebot_plugin_canvas_lms.check import check_canvas_access
-from nonebot_plugin_canvas_lms.config import ConfigError, get_canvas_config
+from nonebot_plugin_canvas_lms.utils.check import check_canvas_access
 from nonebot_plugin_canvas_lms.course import format_courses, list_courses
-from nonebot_plugin_canvas_lms.errors import CanvasError
-from nonebot_plugin_canvas_lms.parser import add_subcommand, canvas_parser
+from nonebot_plugin_canvas_lms.utils.parser import add_subcommand, canvas_parser
+from nonebot_plugin_canvas_lms.todo import get_todo_list
 from nonebot_plugin_canvas_lms.user import get_current_user
+from nonebot_plugin_canvas_lms.utils.config import ConfigError, get_canvas_config
+from nonebot_plugin_canvas_lms.utils.errors import CanvasError
+
+TIME_FORMAT = "%A, %B %d"
 
 canvas_cmd = on_shell_command("canvas", parser=canvas_parser, priority=10, block=True)
 
@@ -32,7 +35,7 @@ def canvas_subcommand(
     help: str,
     add_arguments: AddArguments | None = None,
 ) -> Callable[[CanvasHandler], CanvasHandler]:
-    """注册 `/canvas <name>` 子命令及其处理函数。
+    """注册 ``/canvas <name>`` 子命令及其处理函数。
 
     :param name: 子命令名。
     :param help: 子命令帮助文本。
@@ -64,6 +67,21 @@ async def reply_courses_list(args: Namespace) -> None:
     await canvas_cmd.finish("Courses:\n" + format_courses(courses))
 
 
+@canvas_subcommand("todo", help="show todo list")
+async def reply_todo_list(args: Namespace) -> None:
+    """回复当前 Canvas 用户的待办列表。"""
+    config = get_canvas_config()
+    todo = await get_todo_list(config)
+    assignments = [
+        item.assignment
+        for item in todo
+        if isinstance(getattr(item, "assignment", None), dict)
+    ]
+    await canvas_cmd.finish(
+        "Todo:\n" + format_assignments(assignments, config.timezone, TIME_FORMAT)
+    )
+
+
 def _add_assignment_arguments(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
     parser.add_argument(
@@ -89,13 +107,16 @@ def _add_assignment_arguments(parser: ArgumentParser) -> None:
 )
 async def reply_assignments(args: Namespace) -> None:
     """回复指定课程的作业列表。"""
-    assignments = await list_assignments(get_canvas_config(), args.course_id, args.bucket)
-    await canvas_cmd.finish("Assignments:\n" + format_assignments(assignments))
+    config = get_canvas_config()
+    assignments = await list_assignments(config, args.course_id, args.bucket)
+    await canvas_cmd.finish(
+        "Assignments:\n" + format_assignments(assignments, config.timezone, TIME_FORMAT)
+    )
 
 
 @canvas_cmd.handle()
 async def _(args: Namespace | ParserExit = ShellCommandArgs()) -> None:
-    """按子命令分发 `/canvas <subcommand>`。"""
+    """按子命令分发 ``/canvas <subcommand>``。"""
     if isinstance(args, ParserExit):
         await canvas_cmd.finish(args.message or "Invalid arguments")
     subcommand = args.subcommand or "user"
