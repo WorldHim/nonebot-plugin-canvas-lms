@@ -4,7 +4,7 @@ from canvasapi.assignment import Assignment
 
 from nonebot_plugin_canvas_lms.utils.client import run_canvas_call
 from nonebot_plugin_canvas_lms.utils.config import Config
-from nonebot_plugin_canvas_lms.utils.time import format_datetime
+from nonebot_plugin_canvas_lms.utils.time import format_datetime, parse_datetime
 
 
 async def list_assignments(
@@ -50,6 +50,6 @@ def format_assignments(
         return "Nothing there."
     return "\n".join(
         f"- [{get_assignment_field(a, 'name') or 'Unknown'}]({get_assignment_field(a, 'html_url')}) — "
-        f"due {format_datetime(get_assignment_field(a, 'due_at'), tz, fmt)}"
+        f"due {format_datetime(parse_datetime(get_assignment_field(a, 'due_at')), tz, fmt)}"
         for a in assignments
     )
