@@ -20,6 +20,8 @@ def format_announcements(announcements: list[DiscussionTopic]) -> str:
     :param announcements: 公告列表。
     :returns: 格式化后的公告列表。
     """
+    if not announcements:
+        return "Nothing there"
     return "\n".join(
         f"- {"🔔" if a.read_state != "read" else ""}"
         f"[{a.title}]({a.html_url})"
