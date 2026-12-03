@@ -1,7 +1,7 @@
 from canvasapi.discussion_topic import DiscussionTopic
 
-from nonebot_plugin_canvas_lms.utils.client import run_canvas_call
-from nonebot_plugin_canvas_lms.utils.config import Config
+from nonebot_plugin_canvas_lms.api.client import run_canvas_call
+from nonebot_plugin_canvas_lms.core.config import Config
 
 
 async def list_announcements(config: Config, course_ids: list[int]) -> list[DiscussionTopic]:

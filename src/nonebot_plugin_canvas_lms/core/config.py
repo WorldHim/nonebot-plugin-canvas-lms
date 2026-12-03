@@ -1,11 +1,11 @@
-from datetime import datetime, timezone, tzinfo
+from datetime import UTC, datetime, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from nonebot import logger
 from nonebot.plugin import get_plugin_config
 from pydantic import BaseModel, HttpUrl, SecretStr, field_validator
 
-from nonebot_plugin_canvas_lms.utils.errors import CanvasConfigError
+from nonebot_plugin_canvas_lms.core.errors import CanvasConfigError
 
 
 class Config(BaseModel):
@@ -27,7 +27,7 @@ class Config(BaseModel):
     @property
     def timezone(self) -> tzinfo:
         """展示时间用的时区；``TZ`` 未设置或无效时使用系统本地时区。"""
-        return self.tz or datetime.now().astimezone().tzinfo or timezone.utc
+        return self.tz or datetime.now().astimezone().tzinfo or UTC
 
 
 def get_canvas_config() -> Config:

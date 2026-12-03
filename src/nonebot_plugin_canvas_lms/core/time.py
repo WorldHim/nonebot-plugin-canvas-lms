@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, tzinfo
 
+DATETIME_FORMAT = "%A, %B %d"
+
 
 def parse_datetime(date: str | None) -> datetime | None:
     """把 ISO8601 格式时间解析为 ``datetime`` 类型。
@@ -18,17 +20,16 @@ def parse_datetime(date: str | None) -> datetime | None:
     return parsed
 
 
-def format_datetime(date: datetime | None, tz: tzinfo, fmt: str) -> str:
+def format_datetime(date: datetime | None, tz: tzinfo) -> str:
     """把 ``datetime`` 类型时间转换为指定时区的易读时间。
 
     :param date: ``datetime`` 类型时间。
     :param tz: 目标时区。
-    :param fmt: 目标格式。
     :returns: 按照目标时区和格式转换后的时间。
     """
     if date is None:
         return "Unknown date"
-    return date.astimezone(tz).strftime(fmt)
+    return date.astimezone(tz).strftime(DATETIME_FORMAT)
 
 
 def format_remaining_time(date: datetime | None, now: datetime | None = None) -> str:

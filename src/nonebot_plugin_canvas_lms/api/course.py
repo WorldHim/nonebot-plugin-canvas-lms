@@ -1,7 +1,7 @@
 from canvasapi.course import Course
 
-from nonebot_plugin_canvas_lms.utils.client import run_canvas_call
-from nonebot_plugin_canvas_lms.utils.config import Config
+from nonebot_plugin_canvas_lms.api.client import run_canvas_call
+from nonebot_plugin_canvas_lms.core.config import Config
 
 
 async def list_courses(config: Config) -> list[Course]:

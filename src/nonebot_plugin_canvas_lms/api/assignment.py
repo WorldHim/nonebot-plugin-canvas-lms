@@ -2,9 +2,9 @@ from datetime import tzinfo
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.utils.client import run_canvas_call
-from nonebot_plugin_canvas_lms.utils.config import Config
-from nonebot_plugin_canvas_lms.utils.time import format_datetime, parse_datetime
+from nonebot_plugin_canvas_lms.api.client import run_canvas_call
+from nonebot_plugin_canvas_lms.core.config import Config
+from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
 
 
 async def list_assignments(
@@ -36,20 +36,18 @@ def get_assignment_field(assignment: Assignment | dict, key: str) -> str | None:
 
 def format_assignments(
     assignments: list[Assignment] | list[dict],
-    tz: tzinfo,
-    fmt: str
+    tz: tzinfo
 ) -> str:
     """格式化作业列表。
 
     :param assignments: 作业列表。
     :param tz: 用于展示截止时间的时区。
-    :param fmt: 用于展示截止时间的格式。
     :returns: 格式化后的作业列表。
     """
     if not assignments:
         return "Nothing there."
     return "\n".join(
         f"- [{get_assignment_field(a, 'name') or 'Unknown'}]({get_assignment_field(a, 'html_url')}) — "
-        f"due {format_datetime(parse_datetime(get_assignment_field(a, 'due_at')), tz, fmt)}"
+        f"due {format_datetime(parse_datetime(get_assignment_field(a, 'due_at')), tz)}"
         for a in assignments
     )
