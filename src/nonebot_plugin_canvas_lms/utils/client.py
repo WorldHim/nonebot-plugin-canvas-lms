@@ -23,11 +23,16 @@ def _call_canvas[T](base_url: str, token: str, call: Callable[[Canvas], T]) -> T
     return call(Canvas(base_url, token))
 
 
-async def run_canvas_call[T](config: Config, call: Callable[[Canvas], T]) -> T:
+async def run_canvas_call[T](
+        config: Config,
+        call: Callable[[Canvas], T],
+        timeout: float = REQUEST_TIMEOUT
+) -> T:
     """在后台线程执行 Canvas 调用，并统一转换 canvasapi 异常。
 
     :param config: 配置项。
     :param call: 接收 ``Canvas`` 客户端并返回结果的函数。
+    :param timeout: 请求超时时限。
     :returns: ``call`` 的返回值。
     :raise CanvasAuthError: Access Token 无效或无权限。
     :raise CanvasUnavailableError: 请求超时或网络错误。
@@ -38,7 +43,7 @@ async def run_canvas_call[T](config: Config, call: Callable[[Canvas], T]) -> T:
     try:
         return await asyncio.wait_for(
             asyncio.to_thread(_call_canvas, base_url, token, call),
-            timeout=REQUEST_TIMEOUT,
+            timeout=timeout,
         )
     except TimeoutError as error:
         raise CanvasUnavailableError(
