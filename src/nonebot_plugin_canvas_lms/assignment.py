@@ -22,6 +22,7 @@ async def list_assignments(
 
 def get_assignment_field(assignment: Assignment | dict, key: str) -> str | None:
     """获取作业信息。
+
     用于对 Assignment 类型与 dict 类型（Todo.assignment）的一般化处理。
 
     :param assignment: 作业或待办中的作业信息。

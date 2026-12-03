@@ -12,7 +12,6 @@ class Config(BaseModel):
     canvas_base_url: HttpUrl
     canvas_access_token: SecretStr
     tz: ZoneInfo | None = None
-    """展示时间用的时区，由环境变量 ``TZ`` 直接解析。"""
 
     @field_validator("tz", mode="before")
     @classmethod
