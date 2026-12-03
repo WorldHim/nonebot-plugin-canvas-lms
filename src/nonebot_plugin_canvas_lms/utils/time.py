@@ -1,4 +1,4 @@
-from datetime import datetime, tzinfo, UTC
+from datetime import UTC, datetime, tzinfo
 
 
 def format_datetime(date: str | None, tz: tzinfo, fmt: str) -> str:

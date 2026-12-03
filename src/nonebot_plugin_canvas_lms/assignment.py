@@ -2,7 +2,7 @@ from datetime import tzinfo
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.client import run_canvas_call
+from nonebot_plugin_canvas_lms.utils.client import run_canvas_call
 from nonebot_plugin_canvas_lms.utils.config import Config
 from nonebot_plugin_canvas_lms.utils.time import format_datetime
 
