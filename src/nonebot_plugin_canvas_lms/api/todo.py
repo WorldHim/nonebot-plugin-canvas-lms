@@ -1,6 +1,6 @@
 from canvasapi.todo import Todo
 
-from nonebot_plugin_canvas_lms.api.client import run_canvas_call
+from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
 from nonebot_plugin_canvas_lms.core.config import Config
 
 
@@ -10,4 +10,5 @@ async def list_todo(config: Config) -> list[Todo]:
     :param config: 配置项。
     :returns: 待办列表。
     """
-    return await run_canvas_call(config, lambda canvas: list(canvas.get_todo_items()))
+    canvas = get_canvas(config)
+    return await run_canvas_call(canvas, lambda canvas: list(canvas.get_todo_items()))

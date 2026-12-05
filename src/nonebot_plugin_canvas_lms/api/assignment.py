@@ -4,7 +4,7 @@ from typing import Any
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.api.client import run_canvas_call
+from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
 from nonebot_plugin_canvas_lms.core.config import Config
 from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
 
@@ -34,8 +34,9 @@ async def list_assignments(
         注意：``all`` 不是 Canvas API 所允许接受的参数，解析时会不传。
     :returns: 作业列表。
     """
+    canvas = get_canvas(config)
     return await run_canvas_call(
-        config,
+        canvas,
         lambda canvas: list(canvas.get_course(course_id).get_assignments(
             include=["submission"],
             **({"bucket": bucket} if bucket != AssignmentBucket.ALL else {}),

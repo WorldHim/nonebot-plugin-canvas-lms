@@ -19,18 +19,31 @@ from nonebot_plugin_canvas_lms.core.errors import (
 REQUEST_TIMEOUT = 15
 
 
-def _call_canvas[T](base_url: str, token: str, call: Callable[[Canvas], T]) -> T:
-    return call(Canvas(base_url, token))
+_canvas: Canvas | None = None
+
+
+def get_canvas(config: Config) -> Canvas:
+    """获取与缓存 Canvas 客户端。
+    
+    :param config: 配置项。
+    :returns: ``Canvas`` 实例。
+    """
+    global _canvas
+    if _canvas is None:
+        base_url = str(config.canvas_base_url).rstrip("/")
+        token = config.canvas_access_token.get_secret_value().strip()
+        _canvas = Canvas(base_url, token)
+    return _canvas
 
 
 async def run_canvas_call[T](
-        config: Config,
+        canvas: Canvas,
         call: Callable[[Canvas], T],
-        timeout: float = REQUEST_TIMEOUT
+        timeout: float = REQUEST_TIMEOUT,
 ) -> T:
     """在后台线程执行 Canvas 调用，并统一转换 canvasapi 异常。
 
-    :param config: 配置项。
+    :param canvas: 使用的 ``Canvas`` 实例
     :param call: 接收 ``Canvas`` 客户端并返回结果的函数。
     :param timeout: 请求超时时限。
     :returns: ``call`` 的返回值。
@@ -38,11 +51,9 @@ async def run_canvas_call[T](
     :raise CanvasUnavailableError: 请求超时或网络错误。
     :raise CanvasError: Canvas 返回其他错误。
     """
-    base_url = str(config.canvas_base_url).rstrip("/")
-    token = config.canvas_access_token.get_secret_value().strip()
     try:
         return await asyncio.wait_for(
-            asyncio.to_thread(_call_canvas, base_url, token, call),
+            asyncio.to_thread(call, canvas),
             timeout=timeout,
         )
     except TimeoutError as error:
