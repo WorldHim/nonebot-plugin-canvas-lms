@@ -3,11 +3,7 @@ from argparse import Namespace
 from nonebot.adapters.qq import MessageSegment
 from nonebot.rule import ArgumentParser
 
-from nonebot_plugin_canvas_lms.api.announcement import format_announcements, list_announcements
-from nonebot_plugin_canvas_lms.api.assignment import AssignmentBucket, format_assignments, list_assignments
-from nonebot_plugin_canvas_lms.api.course import format_courses, list_courses
-from nonebot_plugin_canvas_lms.api.todo import list_todo
-from nonebot_plugin_canvas_lms.api.user import get_current_user
+from nonebot_plugin_canvas_lms.api import *
 from nonebot_plugin_canvas_lms.command.registry import SubCommand
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 
