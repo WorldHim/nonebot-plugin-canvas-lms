@@ -4,7 +4,7 @@ from nonebot.adapters.qq import MessageSegment
 from nonebot.rule import ArgumentParser
 
 from nonebot_plugin_canvas_lms.api.announcement import format_announcements, list_announcements
-from nonebot_plugin_canvas_lms.api.assignment import format_assignments, list_assignments
+from nonebot_plugin_canvas_lms.api.assignment import AssignmentBucket, format_assignments, list_assignments
 from nonebot_plugin_canvas_lms.api.course import format_courses, list_courses
 from nonebot_plugin_canvas_lms.api.todo import list_todo
 from nonebot_plugin_canvas_lms.api.user import get_current_user
@@ -52,11 +52,9 @@ def _assignment_arguments(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
     parser.add_argument(
         "--bucket",
-        default="unsubmitted",
-        choices=[
-            "past", "overdue", "undated", "ungraded",
-            "unsubmitted", "upcoming", "future",
-        ],
+        type=AssignmentBucket,
+        choices=list(AssignmentBucket),
+        default=AssignmentBucket.ALL,
         help="filter assignments by due date and submission status",
     )
 
