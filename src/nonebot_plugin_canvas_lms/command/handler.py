@@ -6,6 +6,7 @@ from nonebot.rule import ArgumentParser
 from nonebot_plugin_canvas_lms.api import *
 from nonebot_plugin_canvas_lms.command.registry import SubCommand
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.renderer import *
 
 
 async def reply_user(args: Namespace) -> str:
@@ -17,7 +18,7 @@ async def reply_user(args: Namespace) -> str:
 async def reply_courses(args: Namespace) -> MessageSegment:
     """回复当前 Canvas 用户的课程列表。"""
     courses = await list_courses(get_canvas_config())
-    return MessageSegment.markdown("# Courses:\n" + format_courses(courses))
+    return MessageSegment.markdown("# Courses:\n" + render_courses(courses))
 
 
 async def reply_todo(args: Namespace) -> MessageSegment:
@@ -30,7 +31,7 @@ async def reply_todo(args: Namespace) -> MessageSegment:
         if isinstance(getattr(item, "assignment", None), dict)
     ]
     return MessageSegment.markdown(
-        "# Todo:\n" + format_assignments(assignments, config.timezone)
+        "# Todo:\n" + render_assignments(assignments, config.timezone)
     )
 
 
@@ -40,7 +41,7 @@ async def reply_announcements(args: Namespace) -> MessageSegment:
     courses = await list_courses(config)
     announcements = await list_announcements(config, [c.id for c in courses])
     return MessageSegment.markdown(
-        "# Announcements:\n" + format_announcements(announcements)
+        "# Announcements:\n" + render_announcements(announcements)
     )
 
 
@@ -60,7 +61,7 @@ async def reply_assignments(args: Namespace) -> MessageSegment:
     config = get_canvas_config()
     assignments = await list_assignments(config, args.course_id, args.bucket)
     return MessageSegment.markdown(
-        "# Assignments:\n" + format_assignments(assignments, config.timezone)
+        "# Assignments:\n" + render_assignments(assignments, config.timezone)
     )
 
 

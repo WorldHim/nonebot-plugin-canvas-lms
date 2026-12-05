@@ -13,18 +13,3 @@ async def list_announcements(config: Config, course_ids: list[int]) -> list[Disc
     """
     canvas = get_canvas(config)
     return await run_canvas_call(canvas, lambda canvas: list(canvas.get_announcements(course_ids)))
-
-
-def format_announcements(announcements: list[DiscussionTopic]) -> str:
-    """格式化公告列表。
-
-    :param announcements: 公告列表。
-    :returns: 格式化后的公告列表。
-    """
-    if not announcements:
-        return "Nothing there"
-    return "\n".join(
-        f"- {"🔔" if a.read_state != "read" else ""}"
-        f"[{a.title}]({a.html_url})"
-        for a in announcements
-    )
