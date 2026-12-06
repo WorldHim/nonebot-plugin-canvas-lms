@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from nonebot import logger
 from nonebot.plugin import get_plugin_config
-from pydantic import BaseModel, HttpUrl, SecretStr, field_validator
+from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
 
 from nonebot_plugin_canvas_lms.core.errors import CanvasConfigError
 
@@ -12,6 +12,7 @@ class Config(BaseModel):
     canvas_base_url: HttpUrl
     canvas_access_token: SecretStr
     tz: ZoneInfo | None = None
+    canvas_poll_interval_minutes: int = Field(default=5, ge=1)
 
     @field_validator("tz", mode="before")
     @classmethod

@@ -2,8 +2,9 @@ from argparse import Namespace
 from typing import Annotated
 
 from nonebot import logger
+from nonebot.adapters import Event
 from nonebot.exception import ParserExit
-from nonebot.params import ShellCommandArgs
+from nonebot.params import EventParam, ShellCommandArgs
 
 from nonebot_plugin_canvas_lms.command.handler import SUBCOMMANDS
 from nonebot_plugin_canvas_lms.command.registry import build_matcher
@@ -14,7 +15,8 @@ canvas_cmd, HANDLERS = build_matcher(SUBCOMMANDS)
 
 @canvas_cmd.handle()
 async def _(
-    args: Annotated[Namespace | ParserExit, ShellCommandArgs()]
+    args: Annotated[Namespace | ParserExit, ShellCommandArgs()],
+    event: Event,
 ) -> None:
     """按子命令分发 ``/canvas <subcommand>``。"""
     if isinstance(args, ParserExit):
@@ -26,7 +28,7 @@ async def _(
             f"Available: {', '.join(HANDLERS)}"
         )
     try:
-        message = await handler(args)
+        message = await handler(args, event)
     except CanvasConfigError as error:
         logger.error(f"Canvas config invalid: {error}")
         await canvas_cmd.finish(str(error))

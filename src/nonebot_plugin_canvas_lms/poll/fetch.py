@@ -1,0 +1,47 @@
+from collections import defaultdict
+
+from nonebot_plugin_canvas_lms.api import *
+from nonebot_plugin_canvas_lms.core.config import Config
+from nonebot_plugin_canvas_lms.core.store import (
+    AnnouncementRecord,
+    AssignmentRecord,
+    CourseRecord,
+    FullRecord,
+)
+
+
+async def fetch(config: Config) -> FullRecord:
+    courses_list = list(await list_courses(config))
+
+    courses = {str(c.id): CourseRecord(
+        name=c.name,
+        html_url=c.html_url,
+        id=c.id,
+    ) for c in courses_list}
+    assignments = defaultdict(dict)
+    announcements = defaultdict(dict)
+    for course in courses_list:
+        for assignment in await list_assignments(config, course.id):
+            assignments[str(course.id)][str(assignment.id)] = AssignmentRecord(
+                name=assignment.name,
+                due_at=assignment.due_at,
+                html_url=assignment.html_url,
+                submission={
+                    "workflow_state": assignment.submission.get("workflow_state"),
+                    "submitted_at": assignment.submission.get("submitted_at"),
+                    "grade": assignment.submission.get("grade"),
+                },
+                points_possible=assignment.points_possible,
+                grading_type=assignment.grading_type,
+            )
+    for announcement in await list_announcements(config, [c.id for c in courses_list]):
+        announcements[str(announcement.course_id)][str(announcement.id)] = AnnouncementRecord(
+            title=announcement.title,
+            read_state=announcement.read_state,
+            html_url=announcement.html_url,
+        )
+    return FullRecord(
+        courses=courses,
+        assignments=assignments,
+        announcements=announcements,
+    )

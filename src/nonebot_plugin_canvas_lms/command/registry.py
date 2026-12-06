@@ -3,11 +3,12 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 
 from nonebot import on_shell_command
+from nonebot.adapters import Event
 from nonebot.adapters.qq import MessageSegment
 from nonebot.matcher import Matcher
 from nonebot.rule import ArgumentParser
 
-Handler = Callable[[Namespace], Awaitable[str | MessageSegment]]
+Handler = Callable[[Namespace, Event], Awaitable[str | MessageSegment]]
 ArgumentsAdder = Callable[[ArgumentParser], None]
 
 

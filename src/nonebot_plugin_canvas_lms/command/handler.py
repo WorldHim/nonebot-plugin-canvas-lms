@@ -1,27 +1,38 @@
 from argparse import Namespace
+from datetime import UTC, datetime
 
+from nonebot.adapters import Event
 from nonebot.adapters.qq import MessageSegment
 from nonebot.rule import ArgumentParser
 
 from nonebot_plugin_canvas_lms.api import *
 from nonebot_plugin_canvas_lms.command.registry import SubCommand
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.core.subscribe import (
+    Subscription,
+    edit_subscription,
+    load_subscription,
+)
 from nonebot_plugin_canvas_lms.renderer import *
 
 
-async def reply_user(args: Namespace) -> str:
+async def reply_user(_args: Namespace, _event: Event) -> str:
     """回复当前 Canvas 用户的用户名与 id。"""
     user = await get_current_user(get_canvas_config())
     return f"Canvas user: {user.name} (id={user.id})"
 
 
-async def reply_courses(args: Namespace) -> MessageSegment:
+async def reply_courses(args: Namespace, _event: Event) -> MessageSegment:
     """回复当前 Canvas 用户的课程列表。"""
     courses = await list_courses(get_canvas_config())
-    return MessageSegment.markdown("# Courses:\n" + render_courses(courses))
+    return MessageSegment.markdown(
+        "# Courses\n" + "\n".join(
+            f"- {c}" for c in render_courses(courses)
+        )
+    )
 
 
-async def reply_todo(args: Namespace) -> MessageSegment:
+async def reply_todo(_args: Namespace, _event: Event) -> MessageSegment:
     """回复当前 Canvas 用户的待办列表。"""
     config = get_canvas_config()
     todo = await list_todo(config)
@@ -31,17 +42,21 @@ async def reply_todo(args: Namespace) -> MessageSegment:
         if isinstance(getattr(item, "assignment", None), dict)
     ]
     return MessageSegment.markdown(
-        "# Todo:\n" + render_assignments(assignments, config.timezone)
+        "# Todo\n" + "\n".join(
+            f"- {a}" for a in render_assignments(assignments, config.timezone)
+        )
     )
 
 
-async def reply_announcements(args: Namespace) -> MessageSegment:
+async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment:
     """回复当前 Canvas 用户的公告列表。"""
     config = get_canvas_config()
     courses = await list_courses(config)
     announcements = await list_announcements(config, [c.id for c in courses])
     return MessageSegment.markdown(
-        "# Announcements:\n" + render_announcements(announcements)
+        "# Announcements\n" + "\n".join(
+            f"- {a}" for a in render_announcements(announcements)
+        )
     )
 
 
@@ -56,13 +71,30 @@ def _assignment_arguments(parser: ArgumentParser) -> None:
     )
 
 
-async def reply_assignments(args: Namespace) -> MessageSegment:
+async def reply_assignments(args: Namespace, _event: Event) -> MessageSegment:
     """回复指定课程的作业列表。"""
     config = get_canvas_config()
     assignments = await list_assignments(config, args.course_id, args.bucket)
     return MessageSegment.markdown(
-        "# Assignments:\n" + render_assignments(assignments, config.timezone)
+        "# Assignments\n" + "\n".join(
+            f"- {a}" for a in render_assignments(assignments, config.timezone)
+        )
     )
+
+
+async def reply_subscribe(_args: Namespace, event: Event) -> MessageSegment:
+    """订阅 Canvas 更新通知。"""
+    edit_subscription(Subscription(
+        openid=event.get_user_id(),
+        created_at=datetime.now(UTC).isoformat()
+    ))
+    return MessageSegment.markdown("Canvas notify subscribed.")
+
+
+async def reply_unsubscribe(_args: Namespace, _event: Event):
+    """取消订阅 Canvas 更新通知。"""
+    edit_subscription(None)
+    return MessageSegment.markdown("Canvas notify unsubscribed.")
 
 
 SUBCOMMANDS = [
@@ -76,4 +108,6 @@ SUBCOMMANDS = [
         reply_assignments,
         _assignment_arguments,
     ),
+    SubCommand("subscribe", "subscribe Canvas updates", reply_subscribe),
+    SubCommand("unsubscribe", "unsubscribe Canvas updates", reply_unsubscribe),
 ]

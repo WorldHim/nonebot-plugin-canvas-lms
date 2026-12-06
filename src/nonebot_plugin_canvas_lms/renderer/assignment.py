@@ -1,12 +1,13 @@
+from collections.abc import Sequence
 from datetime import tzinfo
 from typing import Any
 
 from canvasapi.assignment import Assignment
 
 from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
+from nonebot_plugin_canvas_lms.core.store import AssignmentRecord
 
-
-def _get_assignment_field(assignment: Assignment | dict, key: str) -> Any:
+def _get_assignment_field(assignment: Assignment | AssignmentRecord | dict, key: str) -> Any:
     """获取作业信息。
 
     用于对 Assignment 类型与 dict 类型（Todo.assignment）的一般化处理。
@@ -35,11 +36,11 @@ def _assignment_grade(grade: str | None, points_possible: float | None, grading_
     return f"graded {grade}"
 
 
-def _assignment_extra_info(assignment: Assignment | dict, tz: tzinfo) -> str:
+def _assignment_extra_info(assignment: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
     """渲染作业额外信息（截止时间/完成时间/成绩）。
 
     :param assignment: 作业信息。
-    :param tz: 用于展示时间的时区。
+    :param tz: 展示时间的时区。
     :returns: 渲染后的作业额外信息。
     """
     submission = _get_assignment_field(assignment, "submission")
@@ -52,14 +53,21 @@ def _assignment_extra_info(assignment: Assignment | dict, tz: tzinfo) -> str:
                 grading_type=_get_assignment_field(assignment, "grading_type"),
             )
         if state != "unsubmitted":
-            return f"submitted {format_datetime(parse_datetime(submission['submitted_at']), tz)}"
+            return f"submitted {format_datetime(parse_datetime(submission.get('submitted_at')), tz)}"
     return f"due {format_datetime(parse_datetime(_get_assignment_field(assignment, 'due_at')), tz)}"
 
 
+def _render_assignment(a: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
+    name = _get_assignment_field(a, "name") or "Unknown"
+    html_url = _get_assignment_field(a, "html_url")
+    extra_info = _assignment_extra_info(a, tz)
+    return f"[{name}]({html_url}) — {extra_info}"
+            
+
 def render_assignments(
-    assignments: list[Assignment] | list[dict],
+    assignments: Sequence[Assignment | AssignmentRecord | dict],
     tz: tzinfo
-) -> str:
+) -> list[str]:
     """渲染作业列表。
 
     :param assignments: 作业列表。
@@ -67,9 +75,5 @@ def render_assignments(
     :returns: 渲染后的作业列表。
     """
     if not assignments:
-        return "Nothing there."
-    return "\n".join(
-        f"- [{_get_assignment_field(a, 'name') or 'Unknown'}]({_get_assignment_field(a, 'html_url')})"
-        f" — {_assignment_extra_info(a, tz)}"
-        for a in assignments
-    )
+        return ["Nothing there."]
+    return [_render_assignment(a, tz) for a in assignments]
