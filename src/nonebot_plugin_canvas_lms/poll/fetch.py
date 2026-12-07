@@ -22,14 +22,15 @@ async def fetch(config: Config) -> FullRecord:
     announcements = defaultdict(dict)
     for course in courses_list:
         for assignment in await list_assignments(config, course.id):
+            submission = getattr(assignment, "submission", {})
             assignments[str(course.id)][str(assignment.id)] = AssignmentRecord(
                 name=assignment.name,
                 due_at=assignment.due_at,
                 html_url=assignment.html_url,
                 submission={
-                    "workflow_state": assignment.submission.get("workflow_state"),
-                    "submitted_at": assignment.submission.get("submitted_at"),
-                    "grade": assignment.submission.get("grade"),
+                    "workflow_state": submission.get("workflow_state"),
+                    "submitted_at": submission.get("submitted_at"),
+                    "grade": submission.get("grade"),
                 },
                 points_possible=assignment.points_possible,
                 grading_type=assignment.grading_type,

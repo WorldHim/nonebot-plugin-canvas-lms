@@ -21,7 +21,7 @@ class AssignmentRecord(TypedDict):
     name: str | None
     due_at: str | None
     html_url: str | None
-    submission: dict[str, str] | None
+    submission: dict[str, Any] | None
     points_possible: float | None
     grading_type: str | None
 
