@@ -15,6 +15,7 @@ from nonebot_plugin_canvas_lms.poll.notify import send_notify
 async def run_poll() -> None:
     subscription = load_subscription()
     if subscription is None:
+        logger.debug("Canvas poll skipped: no subscription")
         return
     config = get_canvas_config()
     try:
@@ -36,14 +37,17 @@ async def run_poll() -> None:
 
     events = await update_state(init)
     if events is None:
+        logger.info(f"Canvas poll initialized: {len(current.courses)} course(s)")
         return
     if not events:
+        logger.debug("Canvas notify skipped: no changes")
         await update_state(lambda s: s.update(
             last_poll_at=datetime.now(UTC).isoformat(),
             last_error=None,
         ))
         return
 
+    logger.info(f"Canvas notify: {len(events)} change(s)")
     try:
         await send_notify(subscription["openid"], events, config.timezone)
     except Exception as e:

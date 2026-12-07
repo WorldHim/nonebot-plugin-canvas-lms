@@ -4,8 +4,8 @@ from datetime import tzinfo
 from nonebot import get_bots
 from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.qq import MessageSegment
-from nonebot.exception import ActionFailed
 
+from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
 from nonebot_plugin_canvas_lms.poll.diff import ChangeType, Event
 from nonebot_plugin_canvas_lms.poll.render import render_event
 
@@ -53,5 +53,5 @@ async def send_notify(
         return
     bot = next((b for b in get_bots().values() if isinstance(b, QQBot)), None)
     if bot is None:
-        raise ActionFailed("No QQ bot connected")
+        raise CanvasUnavailableError("No QQ bot connected")
     await bot.send_to_c2c(openid, text)
