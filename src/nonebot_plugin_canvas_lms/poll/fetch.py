@@ -20,6 +20,7 @@ async def fetch(config: Config) -> FullRecord:
     ) for c in courses_list}
     assignments = defaultdict(dict)
     announcements = defaultdict(dict)
+
     for course in courses_list:
         for assignment in await list_assignments(config, course.id):
             submission = getattr(assignment, "submission", {})
@@ -35,12 +36,15 @@ async def fetch(config: Config) -> FullRecord:
                 points_possible=assignment.points_possible,
                 grading_type=assignment.grading_type,
             )
-    for announcement in await list_announcements(config, [c.id for c in courses_list]):
-        announcements[str(announcement.course_id)][str(announcement.id)] = AnnouncementRecord(
-            title=announcement.title,
-            read_state=announcement.read_state,
-            html_url=announcement.html_url,
-        )
+
+    if courses_list:
+        for announcement in await list_announcements(config, [c.id for c in courses_list]):
+            announcements[str(announcement.course_id)][str(announcement.id)] = AnnouncementRecord(
+                title=announcement.title,
+                read_state=announcement.read_state,
+                html_url=announcement.html_url,
+            )
+
     return FullRecord(
         courses=courses,
         assignments=assignments,
