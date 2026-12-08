@@ -40,9 +40,7 @@ async def fetch(config: Config) -> FullRecord:
 
     if courses_list:
         for announcement in await list_announcements(config, [c.id for c in courses_list]):
-            course_id=getattr(announcement,"course_id",None) or str(
-                announcement.context_code
-            ).removeprefix("course_")
+            course_id = str(announcement.context_code).removeprefix("course_")
             announcements[str(course_id)][str(announcement.id)] = AnnouncementRecord(
                 title=announcement.title,
                 read_state=announcement.read_state,
