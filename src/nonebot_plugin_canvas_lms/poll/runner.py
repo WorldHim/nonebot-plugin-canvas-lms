@@ -49,7 +49,7 @@ async def run_poll() -> None:
 
     logger.info(f"Canvas notify: {len(events)} change(s)")
     try:
-        await send_notify(subscription["openid"], events, config.timezone)
+        await send_notify(subscription["openid"], current.courses, events, config.timezone)
     except Exception as e:
         logger.warning(f"Canvas notify failed: {e}")
         err = str(e)

@@ -7,8 +7,8 @@ from nonebot_plugin_canvas_lms.core.store import CourseRecord
 
 def _render_course(c: Course | CourseRecord) -> str:
     if isinstance(c, Course):
-        return f"[{c.name}]({c.html_url}) ({c.id})"
-    return f"[{c['name']}]({c['html_url']}) ({c['id']})"
+        return f"[{c.course_code} {c.name}]({c.html_url}) ({c.id})"
+    return f"[{c['course_code']} {c['name']}]({c['html_url']}) ({c['id']})"
 
 
 def render_courses(courses: Sequence[Course | CourseRecord]) -> list[str]:

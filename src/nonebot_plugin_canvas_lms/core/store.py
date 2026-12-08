@@ -13,6 +13,7 @@ _lock = asyncio.Lock()
 
 class CourseRecord(TypedDict):
     name: str | None
+    course_code: str | None
     html_url: str | None
     id: int | None
 
