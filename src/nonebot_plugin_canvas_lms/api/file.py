@@ -86,7 +86,7 @@ async def get_assignment_files(
         canvas,
         lambda c: c.get_course(course_id).get_assignment(assignment_id),
     )
-    return _extract_item_files(assignment,"description")
+    return extract_assignment_files(assignment)
 
 
 async def get_announcement_files(
@@ -100,7 +100,7 @@ async def get_announcement_files(
         canvas,
         lambda c: c.get_course(course_id).get_discussion_topic(topic_id),
     )
-    return _extract_item_files(announcement,"message")
+    return extract_announcement_files(announcement)
 
 
 async def download_file_bytes(

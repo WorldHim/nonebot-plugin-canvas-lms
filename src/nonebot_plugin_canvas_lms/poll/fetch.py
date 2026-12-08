@@ -36,6 +36,7 @@ async def fetch(config: Config) -> FullRecord:
                 },
                 points_possible=assignment.points_possible,
                 grading_type=assignment.grading_type,
+                has_file=bool(extract_assignment_files(assignment))
             )
 
     if courses_list:
@@ -45,6 +46,8 @@ async def fetch(config: Config) -> FullRecord:
                 title=announcement.title,
                 read_state=announcement.read_state,
                 html_url=announcement.html_url,
+                has_file=bool(extract_announcement_files(announcement))
+
             )
 
     return FullRecord(
