@@ -18,11 +18,11 @@ GROUP_TITLES: dict[ChangeType, str] = {
 }
 
 
-def _render_notify(events: list[Event], tz: tzinfo) -> MessageSegment | None:
+def _render_notify(events: list[Event], tz: tzinfo,course) -> MessageSegment | None:
     groups: dict[ChangeType, list[str]] = defaultdict(list)
     for e in events:
         if e.type in NOTIFY_TYPES:
-            line = render_event(e, tz)
+            line = render_event(e, tz,course)
             if line:
                 groups[e.type].append(line)
     if not groups:
@@ -40,15 +40,17 @@ async def send_notify(
     openid: str,
     events: list[Event],
     tz: tzinfo,
+    course
 ) -> None:
     """推送 Canvas 更新。
     
     :param openid: 接收消息推送的用户。
     :param events: 更新内容。
     :param tz: 展示时间的时区。
+    :param course: 这门课的信息
     :raise ActionFailed: 没有可用的 QQ Bot。
     """
-    text = _render_notify(events, tz)
+    text = _render_notify(events, tz, course)
     if text is None:
         return
     bot = next((b for b in get_bots().values() if isinstance(b, QQBot)), None)
