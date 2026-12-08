@@ -36,6 +36,6 @@ async def list_assignments(
         canvas,
         lambda canvas: list(canvas.get_course(course_id).get_assignments(
             include=["submission"],
-            **({"bucket": bucket} if bucket != AssignmentBucket.ALL else {}),
+            **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
         ))
     )

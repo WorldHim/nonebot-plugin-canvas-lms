@@ -11,7 +11,6 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.subscribe import (
     Subscription,
     edit_subscription,
-    load_subscription,
 )
 from nonebot_plugin_canvas_lms.renderer import *
 

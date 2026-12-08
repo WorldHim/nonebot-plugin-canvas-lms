@@ -17,26 +17,31 @@ def _render_course(_courses: dict[str, CourseRecord], event: Event, _tz: tzinfo)
     return f"{render_courses([new])[0]} ← ~~{render_courses([old])[0]}~~"
 
 
+def _course_label(courses: dict[str, CourseRecord], course_id: str):
+    course = courses.get(course_id, {})
+    name = course.get("name")
+    code = course.get("course_code")
+    if name is None or code is None:
+        return ""
+    return f"**{code}** **{name}**: "
+
+
 def _render_assignment(courses: dict[str, CourseRecord], event: Event, tz: tzinfo) -> str:
-    course_name = (courses.get(event.course_id, {})).get("name")
-    course_code = (courses.get(event.course_id, {})).get("course_code")
     old, new = event.diff
     if event.is_created:
-        return f"**{course_code}** **{course_name}**: {render_assignments([new], tz)[0]}"
+        return f"{_course_label(courses, event.course_id)}{render_assignments([new], tz)[0]}"
     if event.is_removed:
-        return f"**{course_code}** **{course_name}**: ~~{render_assignments([old], tz)[0]}~~"
-    return f"**{course_code}** **{course_name}**: {render_assignments([new], tz)[0]} ← ~~{render_assignments([old], tz)[0]}~~"
+        return f"{_course_label(courses, event.course_id)}~~{render_assignments([old], tz)[0]}~~"
+    return f"{_course_label(courses, event.course_id)}{render_assignments([new], tz)[0]} ← ~~{render_assignments([old], tz)[0]}~~"
 
 
 def _render_announcement(courses: dict[str, CourseRecord], event: Event, _tz: tzinfo) -> str:
-    course_name = (courses.get(event.course_id, {})).get("name")
-    course_code = (courses.get(event.course_id, {})).get("course_code")
     old, new = event.diff
     if event.is_created:
-        return f"**{course_code}** **{course_name}**: {render_announcements([new])[0]}"
+        return f"{_course_label(courses, event.course_id)}{render_announcements([new])[0]}"
     if event.is_removed:
-        return f"**{course_code}** **{course_name}**: ~~{render_announcements([old])[0]}~~"
-    return f"**{course_code}** **{course_name}**: {render_announcements([new])[0]} ← ~~{render_announcements([old])[0]}~~"
+        return f"{_course_label(courses, event.course_id)}~~{render_announcements([old])[0]}~~"
+    return f"{_course_label(courses, event.course_id)}{render_announcements([new])[0]} ← ~~{render_announcements([old])[0]}~~"
 
 
 RENDERERS: dict[ChangeType, EventRenderer] = {

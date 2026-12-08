@@ -4,8 +4,9 @@ from typing import Any
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
 from nonebot_plugin_canvas_lms.core.store import AssignmentRecord
+from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
+
 
 def _get_assignment_field(assignment: Assignment | AssignmentRecord | dict, key: str) -> Any:
     """获取作业信息。

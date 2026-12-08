@@ -4,7 +4,7 @@ from typing import Annotated
 from nonebot import logger
 from nonebot.adapters import Event
 from nonebot.exception import ParserExit
-from nonebot.params import EventParam, ShellCommandArgs
+from nonebot.params import ShellCommandArgs
 
 from nonebot_plugin_canvas_lms.command.handler import SUBCOMMANDS
 from nonebot_plugin_canvas_lms.command.registry import build_matcher
