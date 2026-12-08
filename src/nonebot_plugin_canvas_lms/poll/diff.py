@@ -98,4 +98,7 @@ def diff(last: dict[str, Any], current: FullRecord) -> list[Event]:
         ChangeType.ANNOUNCEMENT,
     )
 
-    return events
+    return [
+        e for e in events
+        if e.course_id in current_courses or e.type is ChangeType.COURSE
+    ]
