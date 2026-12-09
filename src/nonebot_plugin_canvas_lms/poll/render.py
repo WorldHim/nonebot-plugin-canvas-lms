@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import tzinfo
 
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
-from nonebot_plugin_canvas_lms.poll.diff import ChangeType, Event
+from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
 from nonebot_plugin_canvas_lms.renderer import *
 
 EventRenderer = Callable[[dict[str, CourseRecord], Event, tzinfo], str]
@@ -44,10 +44,10 @@ def _render_announcement(courses: dict[str, CourseRecord], event: Event, _tz: tz
     return f"{_course_label(courses, event.course_id)}{render_announcements([new])[0]} ← ~~{render_announcements([old])[0]}~~"
 
 
-RENDERERS: dict[ChangeType, EventRenderer] = {
-    ChangeType.COURSE: _render_course,
-    ChangeType.ASSIGNMENT: _render_assignment,
-    ChangeType.ANNOUNCEMENT: _render_announcement,
+RENDERERS: dict[ObjectType, EventRenderer] = {
+    ObjectType.COURSE: _render_course,
+    ObjectType.ASSIGNMENT: _render_assignment,
+    ObjectType.ANNOUNCEMENT: _render_announcement,
 }
 
 

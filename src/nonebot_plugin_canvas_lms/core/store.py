@@ -25,12 +25,14 @@ class AssignmentRecord(TypedDict):
     submission: dict[str, Any] | None
     points_possible: float | None
     grading_type: str | None
+    has_file: bool | None
 
 
 class AnnouncementRecord(TypedDict):
     title: str | None
     read_state: str | None
     html_url: str | None
+    has_file: bool | None
 
 
 @dataclass(frozen=True, slots=True)
