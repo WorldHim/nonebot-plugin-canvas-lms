@@ -1,13 +1,15 @@
 from collections import defaultdict
 from datetime import tzinfo
-from typing import Any
 
 from nonebot import get_bots
 from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.qq import Message, MessageSegment
 
 from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
-from nonebot_plugin_canvas_lms.core.keyboard import build_attachment_keyboard
+from nonebot_plugin_canvas_lms.core.keyboard import (
+    ButtonEntry,
+    build_keyboard,
+)
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
 from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
 from nonebot_plugin_canvas_lms.poll.render import render_event
@@ -21,9 +23,9 @@ GROUP_TITLES: dict[ObjectType, str] = {
 }
 
 
-def _collect_attachment_items(events: list[Event]) -> list[dict[str, Any]]:
+def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
     """获取推送里有附件的作业和公告。"""
-    items: list[dict[str, Any]] = []
+    items: list[ButtonEntry] = []
     for e in events:
         if e.type not in (ObjectType.ASSIGNMENT, ObjectType.ANNOUNCEMENT):
             continue
@@ -32,11 +34,11 @@ def _collect_attachment_items(events: list[Event]) -> list[dict[str, Any]]:
         new = e.diff[1]
         if not new.get("has_file"):
             continue
-        items.append({
-            "kind": str(e.type),
-            "course_id": e.course_id,
-            "item_id": e.item_id,
-        })
+        items.append(ButtonEntry(
+            label=f"📦{new.get("name", new.get("title", ""))}",
+            visited_label=f"✅{new.get("name", new.get("title", ""))}",
+            data=f"att:{e.type}:{e.course_id}:{e.course_id}",
+        ))
     return items
 
 
@@ -60,7 +62,7 @@ def _render_notify(
             blocks.append(f"## {title}")
             blocks.extend(f"- {u}" for u in updates)
     text = MessageSegment.markdown("\n".join(blocks))
-    keyboard = build_attachment_keyboard(_collect_attachment_items(events))
+    keyboard = build_keyboard(_collect_attachment_items(events))
     if keyboard is None:
         return text
     return text + keyboard
@@ -73,7 +75,7 @@ async def send_notify(
     tz: tzinfo,
 ) -> None:
     """推送 Canvas 更新。
-    
+
     :param openid: 接收消息推送的用户。
     :param courses: 课程列表。
     :param events: 更新内容。
