@@ -31,7 +31,11 @@ def build_attachment_keyboard(
         idx = len(rows) + 1
         button = Button(
             id=str(idx),
-            render_data=RenderData(label=f"{idx}.file", style=1),
+            render_data=RenderData(
+                label=f"{idx}.file",
+                visited_label=f"✅{idx}.file",
+                style=1,
+            ),
             action=Action(
                 type=1,
                 permission=Permission(type=2),
