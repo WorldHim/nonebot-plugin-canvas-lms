@@ -1,11 +1,13 @@
 from collections import defaultdict
 from datetime import tzinfo
+from typing import Any
 
 from nonebot import get_bots
 from nonebot.adapters.qq import Bot as QQBot
-from nonebot.adapters.qq import MessageSegment
+from nonebot.adapters.qq import Message, MessageSegment
 
 from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
+from nonebot_plugin_canvas_lms.core.keyboard import build_attachment_keyboard
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
 from nonebot_plugin_canvas_lms.poll.diff import ChangeType, Event
 from nonebot_plugin_canvas_lms.poll.render import render_event
@@ -19,11 +21,30 @@ GROUP_TITLES: dict[ChangeType, str] = {
 }
 
 
+def _collect_attachment_items(events: list[Event]) -> list[dict[str, Any]]:
+    """挑出这次推送里有附件（has_file=True）且未被删除的作业和公告。"""
+    items: list[dict[str, Any]] = []
+    for e in events:
+        if e.type not in (ChangeType.ASSIGNMENT, ChangeType.ANNOUNCEMENT):
+            continue
+        if e.is_removed:
+            continue
+        new = e.diff[1]
+        if not new.get("has_file"):
+            continue
+        items.append({
+            "kind": str(e.type),
+            "course_id": e.course_id,
+            "item_id": e.item_id,
+        })
+    return items
+
+
 def _render_notify(
     courses: dict[str, CourseRecord],
     events: list[Event],
     tz: tzinfo,
-) -> MessageSegment | None:
+) -> Message | MessageSegment | None:
     groups: dict[ChangeType, list[str]] = defaultdict(list)
     for e in events:
         if e.type in NOTIFY_TYPES:
@@ -38,7 +59,11 @@ def _render_notify(
         if updates:
             blocks.append(f"## {title}")
             blocks.extend(f"- {u}" for u in updates)
-    return MessageSegment.markdown("\n".join(blocks))
+    text = MessageSegment.markdown("\n".join(blocks))
+    keyboard = build_attachment_keyboard(_collect_attachment_items(events))
+    if keyboard is None:
+        return text
+    return text + keyboard
 
 
 async def send_notify(
