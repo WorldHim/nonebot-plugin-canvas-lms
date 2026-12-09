@@ -12,6 +12,7 @@ from nonebot_plugin_canvas_lms.core.subscribe import (
     Subscription,
     edit_subscription,
 )
+from nonebot_plugin_canvas_lms.poll.runner import PollStatus, run_poll
 from nonebot_plugin_canvas_lms.renderer import *
 
 
@@ -96,6 +97,25 @@ async def reply_unsubscribe(_args: Namespace, _event: Event):
     return MessageSegment.markdown("Canvas notify unsubscribed.")
 
 
+async def reply_refresh(_args: Namespace, _event: Event) -> MessageSegment:
+    """手动触发 Canvas 更新检查。"""
+    result = await run_poll(manual=True)
+    match result.status:
+        case PollStatus.BUSY:
+            text = "Canvas poll is already running, try again later."
+        case PollStatus.SKIPPED:
+            text = "Canvas notify is not subscribed. Use /canvas subscribe first."
+        case PollStatus.INITIALIZED:
+            text = f"Canvas state initialized: {len(result.courses or {})} course(s)."
+        case PollStatus.UNCHANGED:
+            text = "No Canvas changes."
+        case PollStatus.NOTIFIED:
+            text = f"Canvas notify sent: {len(result.events or [])} change(s)."
+        case PollStatus.FAILED:
+            text = f"Canvas poll failed: {result.error}"
+    return MessageSegment.markdown(text)
+
+
 SUBCOMMANDS = [
     SubCommand("user", "show the current Canvas user name and id", reply_user),
     SubCommand("courses", "list the courses of the current user", reply_courses),
@@ -109,4 +129,5 @@ SUBCOMMANDS = [
     ),
     SubCommand("subscribe", "subscribe Canvas updates", reply_subscribe),
     SubCommand("unsubscribe", "unsubscribe Canvas updates", reply_unsubscribe),
+    SubCommand("refresh", "manual trigger poll to fetch Canvas updates", reply_refresh),
 ]
