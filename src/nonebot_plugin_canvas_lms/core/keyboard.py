@@ -18,7 +18,7 @@ MAX_ROWS = 5
 def build_attachment_keyboard(
     items: list[dict[str, Any]],
 ) -> MessageSegment | None:
-    """为每条带附件的作业或公告生成一行按钮（每行 1 个），点击只发对应那一条的附件。"""
+    """为带附件的作业或公告列表生成按钮。"""
     rows: list[InlineKeyboardRow] = []
 
     for item in items:
@@ -33,8 +33,8 @@ def build_attachment_keyboard(
             id=str(idx),
             render_data=RenderData(label=f"{idx}.file", style=1),
             action=Action(
-                type=1,  # 回调按钮：点击后触发 InteractionCreateEvent 发给机器人
-                permission=Permission(type=2),  # 所有人可点
+                type=1,
+                permission=Permission(type=2),
                 data=f"att:{kind}:{course_id}:{item_id}",
                 unsupport_tips="unsupport qq version",
             ),

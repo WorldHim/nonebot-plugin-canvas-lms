@@ -9,23 +9,23 @@ from nonebot.adapters.qq import Message, MessageSegment
 from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
 from nonebot_plugin_canvas_lms.core.keyboard import build_attachment_keyboard
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
-from nonebot_plugin_canvas_lms.poll.diff import ChangeType, Event
+from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
 from nonebot_plugin_canvas_lms.poll.render import render_event
 
-NOTIFY_TYPES = frozenset(ChangeType)
+NOTIFY_TYPES = frozenset(ObjectType)
 
-GROUP_TITLES: dict[ChangeType, str] = {
-    ChangeType.COURSE: "Courses",
-    ChangeType.ASSIGNMENT: "Assignments",
-    ChangeType.ANNOUNCEMENT: "Announcements"
+GROUP_TITLES: dict[ObjectType, str] = {
+    ObjectType.COURSE: "Courses",
+    ObjectType.ASSIGNMENT: "Assignments",
+    ObjectType.ANNOUNCEMENT: "Announcements"
 }
 
 
 def _collect_attachment_items(events: list[Event]) -> list[dict[str, Any]]:
-    """挑出这次推送里有附件（has_file=True）且未被删除的作业和公告。"""
+    """获取推送里有附件的作业和公告。"""
     items: list[dict[str, Any]] = []
     for e in events:
-        if e.type not in (ChangeType.ASSIGNMENT, ChangeType.ANNOUNCEMENT):
+        if e.type not in (ObjectType.ASSIGNMENT, ObjectType.ANNOUNCEMENT):
             continue
         if e.is_removed:
             continue
@@ -45,7 +45,7 @@ def _render_notify(
     events: list[Event],
     tz: tzinfo,
 ) -> Message | MessageSegment | None:
-    groups: dict[ChangeType, list[str]] = defaultdict(list)
+    groups: dict[ObjectType, list[str]] = defaultdict(list)
     for e in events:
         if e.type in NOTIFY_TYPES:
             line = render_event(courses, e, tz)

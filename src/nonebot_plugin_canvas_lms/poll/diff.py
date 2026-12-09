@@ -9,7 +9,7 @@ IGNORE_ITEM: frozenset = frozenset([
 ])
 
 
-class ChangeType(StrEnum):
+class ObjectType(StrEnum):
     COURSE = "course"
     ASSIGNMENT = "assignment"
     ANNOUNCEMENT = "announcement"
@@ -26,7 +26,7 @@ class Event:
     """
     course_id: str
     item_id: str | None
-    type: ChangeType
+    type: ObjectType
     diff: tuple[Any, Any]
 
     @property
@@ -50,7 +50,7 @@ def _compare(
 def _diff_items(
     last: dict[str, dict[str, Any]],
     current: dict[str, dict[str, Any]],
-    type: ChangeType,
+    type: ObjectType,
     ignore: frozenset[str] = IGNORE_ITEM,
 ) -> list[Event]:
     events: list[Event] = []
@@ -82,23 +82,23 @@ def diff(last: dict[str, Any], current: FullRecord) -> list[Event]:
             events.append(Event(
                 course_id=course_id,
                 item_id=None,
-                type=ChangeType.COURSE,
+                type=ObjectType.COURSE,
                 diff=(last_course, current_course)
             ))
 
     events += _diff_items(
         last.get("assignments", {}),
         current.assignments,
-        ChangeType.ASSIGNMENT,
+        ObjectType.ASSIGNMENT,
     )
 
     events += _diff_items(
         last.get("announcements", {}),
         current.announcements,
-        ChangeType.ANNOUNCEMENT,
+        ObjectType.ANNOUNCEMENT,
     )
 
     return [
         e for e in events
-        if e.course_id in current_courses or e.type is ChangeType.COURSE
+        if e.course_id in current_courses or e.type is ObjectType.COURSE
     ]

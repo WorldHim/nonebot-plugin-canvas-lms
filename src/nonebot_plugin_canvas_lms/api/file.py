@@ -9,25 +9,34 @@ from canvasapi.file import File
 from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
 from nonebot_plugin_canvas_lms.core.config import Config
 
-# 允许直接发进 QQ 的单文件最大大小（默认 50 MB，你可以按需要改）
 MAX_DIRECT_FILE_SIZE = 50 * 1024 * 1024
 DOWNLOAD_TIMEOUT = 60.0
 
-# 从 HTML 正文里匹配出类似 href="https://.../files/173439?...">名字</a>
-_HTML_FILE_RE = re.compile(
+_HTML_FILE_REGEX = re.compile(
     r'href="([^"]*?/files/(\d+)[^"]*)"[^>]*>(.*?)</a>',
     re.DOTALL,
 )
 
 
 def _clean_html_text(text: str) -> str:
-    """去掉 HTML 标签，只留下纯文字作为文件名。"""
+    """去掉 HTML 标签，只留下纯文字作为文件名。
+    
+    :param text: 
+    """
     plain = re.sub(r"<[^>]+>", "", html.unescape(text))
     return plain.strip()
 
 
-def _extract_item_files(obj: Any, html_field: str) -> list[dict[str, Any]]:
-    """同时从对象的 ``attachments`` 列表和 HTML 正文字段里找出全部附件。"""
+def _extract_item_files(
+    obj: Assignment | DiscussionTopic,
+    html_field: str,
+) -> list[dict[str, Any]]:
+    """从对象的 ``attachments`` 列表和 HTML 正文字段中匹配全部附件。
+
+    :param obj: 待查找对象。
+    :param html_field: 待查找字段名。
+    :returns: 附件列表。
+    """
     files: list[dict[str, Any]] = []
     seen_ids: set[int] = set()
 
@@ -45,7 +54,7 @@ def _extract_item_files(obj: Any, html_field: str) -> list[dict[str, Any]]:
         })
 
     body = getattr(obj, html_field, None) or ""
-    for url, id_str, link_text in _HTML_FILE_RE.findall(body):
+    for url, id_str, link_text in _HTML_FILE_REGEX.findall(body):
         file_id = int(id_str)
         if file_id in seen_ids:
             continue
@@ -66,12 +75,20 @@ def _extract_item_files(obj: Any, html_field: str) -> list[dict[str, Any]]:
 
 
 def extract_assignment_files(assignment: Assignment) -> list[dict[str, Any]]:
-    """从作业对象里找出所有附件"""
+    """从作业对象里找出所有附件。
+
+    :param assignent: 作业对象。
+    :returns: 附件列表。
+    """
     return _extract_item_files(assignment, "description")
 
 
 def extract_announcement_files(announcement: DiscussionTopic) -> list[dict[str, Any]]:
-    """从公告对象里找出所有附件。"""
+    """从公告对象里找出所有附件。
+
+    :param assignent: 公告对象。
+    :returns: 附件列表。
+    """
     return _extract_item_files(announcement, "message")
 
 
@@ -80,7 +97,13 @@ async def get_assignment_files(
     course_id: int,
     assignment_id: int,
 ) -> list[dict[str, Any]]:
-    """按课程 ID 和作业 ID 去 Canvas 查出这条作业的附件列表。"""
+    """按课程 ID 和作业 ID 查找附件列表。
+
+    :param config: 配置项。
+    :param course_id: 课程 ID。
+    :param assignment_id: 作业 ID。
+    :returns: 附件列表。
+    """
     canvas = get_canvas(config)
     assignment = await run_canvas_call(
         canvas,
@@ -94,7 +117,13 @@ async def get_announcement_files(
     course_id: int,
     topic_id: int,
 ) -> list[dict[str, Any]]:
-    """按课程 ID 和公告 ID 去 Canvas 查出这条公告的附件列表。"""
+    """按课程 ID 和公告 ID 去 Canvas 查出这条公告的附件列表。
+
+    :param config: 配置项。
+    :param course_id: 课程 ID。
+    :param topic_id: 公告 ID。
+    :returns: 附件列表。
+    """
     canvas = get_canvas(config)
     topic = await run_canvas_call(
         canvas,
@@ -108,21 +137,27 @@ async def download_file_bytes(
     file_id: int,
     max_bytes: int = MAX_DIRECT_FILE_SIZE,
 ) -> tuple[File, bytes | None]:
-    """先看文件大小：没超过上限就下载字节数据；太大就只返回 File 对象，不下载。"""
-    canvas = get_canvas(config)
-    file_obj = await run_canvas_call(canvas, lambda c: c.get_file(file_id))
+    """下载文件。
 
-    size = getattr(file_obj, "size", None)
+    :param config: 配置项。
+    :file_id: 文件 ID。
+    :max_bytes: 下载大小阈值，超过则不下载。
+    :returns: 文件对象。
+    """
+    canvas = get_canvas(config)
+    file = await run_canvas_call(canvas, lambda canvas: canvas.get_file(file_id))
+
+    size = getattr(file, "size", None)
     if isinstance(size, int) and size > max_bytes:
-        return file_obj, None
+        return file, None
 
     data = await run_canvas_call(
         canvas,
-        lambda _c: file_obj.get_contents(binary=True),
+        lambda _canvas: file.get_contents(binary=True),
         timeout=DOWNLOAD_TIMEOUT,
     )
     if isinstance(data, str):
         data = data.encode("utf-8")
     if len(data) > max_bytes:
-        return file_obj, None
-    return file_obj, data
+        return file, None
+    return (file, data)
