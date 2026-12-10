@@ -4,6 +4,7 @@ from nonebot_plugin_canvas_lms.api.announcement import (
 )
 from nonebot_plugin_canvas_lms.api.assignment import (
     AssignmentBucket,
+    get_assignment,
     list_assignments,
 )
 from nonebot_plugin_canvas_lms.api.course import (
@@ -30,6 +31,7 @@ __all__ = [
     "extract_assignment_files",
     "get_announcement",
     "get_announcement_files",
+    "get_assignment",
     "get_assignment_files",
     "get_current_user",
     "list_announcements",

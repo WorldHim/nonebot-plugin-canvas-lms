@@ -17,6 +17,20 @@ class AssignmentBucket(StrEnum):
     FUTURE = "future"
 
 
+async def get_assignment(
+    config: Config,
+    course_id: int,
+    assignment_id: int,
+) -> Assignment:
+    canvas = get_canvas(config)
+    course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
+    return course.get_assignment(
+        assignment_id,
+        include=["submission"],
+        all_dates=True,
+    )
+
+
 async def list_assignments(
     config: Config,
     course_id: int,
@@ -32,10 +46,8 @@ async def list_assignments(
     :returns: 作业列表。
     """
     canvas = get_canvas(config)
-    return await run_canvas_call(
-        canvas,
-        lambda canvas: list(canvas.get_course(course_id).get_assignments(
-            include=["submission"],
-            **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
-        ))
-    )
+    course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
+    return list(course.get_assignments(
+        include=["submission"],
+        **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
+    ))

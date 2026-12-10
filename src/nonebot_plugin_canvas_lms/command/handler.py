@@ -74,6 +74,18 @@ async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment
     )
 
 
+def _assignment_arguments(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+    parser.add_argument("assignment_id", type=int, help="the id of the assignment")
+
+
+async def reply_assignment(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定作业的详细信息。"""
+    config = get_canvas_config()
+    assignment = await get_assignment(config, args.course_id, args.assignment_id)
+    return MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
+
+
 def _assignments_arguments(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
     parser.add_argument(
@@ -141,6 +153,12 @@ SUBCOMMANDS = [
         _announcement_arguments,
     ),
     SubCommand("announcements", "show announcements", reply_announcements),
+    SubCommand(
+        "assignment",
+        "show assignment detail",
+        reply_assignment,
+        _assignment_arguments,
+    ),
     SubCommand(
         "assignments",
         "list the assignments of the selected course",

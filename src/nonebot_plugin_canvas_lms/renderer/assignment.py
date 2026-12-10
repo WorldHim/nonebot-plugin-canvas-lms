@@ -45,7 +45,7 @@ def _assignment_extra_info(assignment: Assignment | AssignmentRecord | dict, tz:
     return f"due {format_datetime(parse_datetime(get_field(assignment, 'due_at')), tz)}"
 
 
-def _render_assignment(
+def render_assignment(
     a: Assignment | AssignmentRecord | dict,
     tz: tzinfo,
     detailed: bool = False,
@@ -72,4 +72,4 @@ def render_assignments(
     """
     if not assignments:
         return ["Nothing there."]
-    return [_render_assignment(a, tz) for a in assignments]
+    return [render_assignment(a, tz) for a in assignments]
