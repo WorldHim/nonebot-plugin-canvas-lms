@@ -8,7 +8,7 @@ from nonebot_plugin_canvas_lms.renderer.course import (
     render_courses,
 )
 from nonebot_plugin_canvas_lms.renderer.file import (
-    render_file_tree
+    render_file_tree,
 )
 
 __all__ = [
