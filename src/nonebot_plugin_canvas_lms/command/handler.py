@@ -48,6 +48,20 @@ async def reply_todo(_args: Namespace, _event: Event) -> MessageSegment:
     )
 
 
+def _announcement_arguments(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+    parser.add_argument("topic_id", type=int, help="the id of the announcement topic")
+
+
+async def reply_announcement(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定公告的详细信息。"""
+    config = get_canvas_config()
+    announcement = await get_announcement(config, args.course_id, args.topic_id)
+    if announcement is None:
+        return MessageSegment.markdown("No such announcement.")
+    return MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
+
+
 async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment:
     """回复当前 Canvas 用户的公告列表。"""
     config = get_canvas_config()
@@ -58,6 +72,18 @@ async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment
             f"- {a}" for a in render_announcements(announcements)
         )
     )
+
+
+def _assignment_arguments(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+    parser.add_argument("assignment_id", type=int, help="the id of the assignment")
+
+
+async def reply_assignment(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定作业的详细信息。"""
+    config = get_canvas_config()
+    assignment = await get_assignment(config, args.course_id, args.assignment_id)
+    return MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
 
 
 def _assignments_arguments(parser: ArgumentParser) -> None:
@@ -131,7 +157,19 @@ SUBCOMMANDS = [
     SubCommand("user", "show the current Canvas user name and id", reply_user),
     SubCommand("courses", "list the courses of the current user", reply_courses),
     SubCommand("todo", "show todo list", reply_todo),
+    SubCommand(
+        "announcement",
+        "show announcement detail",
+        reply_announcement,
+        _announcement_arguments,
+    ),
     SubCommand("announcements", "show announcements", reply_announcements),
+    SubCommand(
+        "assignment",
+        "show assignment detail",
+        reply_assignment,
+        _assignment_arguments,
+    ),
     SubCommand(
         "assignments",
         "list the assignments of the selected course",

@@ -1,25 +1,12 @@
 from collections.abc import Sequence
 from datetime import tzinfo
-from typing import Any
 
 from canvasapi.assignment import Assignment
 
 from nonebot_plugin_canvas_lms.core.store import AssignmentRecord
 from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
-
-
-def _get_assignment_field(assignment: Assignment | AssignmentRecord | dict, key: str) -> Any:
-    """获取作业信息。
-
-    用于对 Assignment 类型与 dict 类型（Todo.assignment）的一般化处理。
-
-    :param assignment: 作业或待办中的作业信息。
-    :param key: 字段名。
-    :returns: 字段值；字段不存在时返回 ``None``。
-    """
-    if isinstance(assignment, Assignment):
-        return getattr(assignment, key, None)
-    return assignment.get(key)
+from nonebot_plugin_canvas_lms.core.utils import get_field
+from nonebot_plugin_canvas_lms.renderer.html2md import html_to_markdown, truncate_bytes
 
 
 def _assignment_grade(grade: str | None, points_possible: float | None, grading_type: str | None) -> str:
@@ -38,32 +25,47 @@ def _assignment_grade(grade: str | None, points_possible: float | None, grading_
 
 
 def _assignment_extra_info(assignment: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
-    """渲染作业额外信息（截止时间/完成时间/成绩）。
+    """渲染作业附加信息（截止时间/完成时间/成绩）。
 
     :param assignment: 作业信息。
     :param tz: 展示时间的时区。
-    :returns: 渲染后的作业额外信息。
+    :returns: 渲染后的作业附加信息。
     """
-    submission = _get_assignment_field(assignment, "submission")
+    submission = get_field(assignment, "submission")
     if submission is not None:
         state = submission.get("workflow_state")
         if state == "graded":
             return _assignment_grade(
                 grade=submission.get("grade"),
-                points_possible=_get_assignment_field(assignment, "points_possible"),
-                grading_type=_get_assignment_field(assignment, "grading_type"),
+                points_possible=get_field(assignment, "points_possible"),
+                grading_type=get_field(assignment, "grading_type"),
             )
         if state != "unsubmitted":
             return f"submitted {format_datetime(parse_datetime(submission.get('submitted_at')), tz)}"
-    return f"due {format_datetime(parse_datetime(_get_assignment_field(assignment, 'due_at')), tz)}"
+    return f"due {format_datetime(parse_datetime(get_field(assignment, 'due_at')), tz)}"
 
 
-def _render_assignment(a: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
-    name = _get_assignment_field(a, "name") or "Unknown"
-    html_url = _get_assignment_field(a, "html_url")
+def render_assignment(
+    a: Assignment | AssignmentRecord | dict,
+    tz: tzinfo,
+    detailed: bool = False,
+) -> str:
+    """渲染作业。
+
+    :param a: 作业。
+    :param detailed: 是否显示正文内容。
+    :param tz: 用于展示时间的时区。
+    :returns: 渲染后的公告。
+    """
+    name = get_field(a, "name")
+    html_url = get_field(a, "html_url")
     extra_info = _assignment_extra_info(a, tz)
-    return f"[{name}]({html_url}) — {extra_info}"
-            
+    text = f"[{name}]({html_url}) — {extra_info}"
+    if not detailed:
+        return text
+    detail = truncate_bytes(html_to_markdown(get_field(a, "description")))
+    return f"{text}\n\n{detail}" if detail else text
+
 
 def render_assignments(
     assignments: Sequence[Assignment | AssignmentRecord | dict],
@@ -72,9 +74,9 @@ def render_assignments(
     """渲染作业列表。
 
     :param assignments: 作业列表。
-    :param tz: 用于展示截止时间的时区。
+    :param tz: 用于展示时间的时区。
     :returns: 渲染后的作业列表。
     """
     if not assignments:
         return ["Nothing there."]
-    return [_render_assignment(a, tz) for a in assignments]
+    return [render_assignment(a, tz) for a in assignments]
