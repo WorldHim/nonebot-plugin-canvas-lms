@@ -37,7 +37,7 @@ def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
         items.append(ButtonEntry(
             label=f"📦{new.get("name", new.get("title", ""))}",
             visited_label=f"✅{new.get("name", new.get("title", ""))}",
-            data=f"att:{e.type}:{e.course_id}:{e.course_id}",
+            data=f"att:{e.type}:{e.course_id}:{e.item_id}",
         ))
     return items
 
