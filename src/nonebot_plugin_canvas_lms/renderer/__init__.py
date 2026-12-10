@@ -7,9 +7,13 @@ from nonebot_plugin_canvas_lms.renderer.assignment import (
 from nonebot_plugin_canvas_lms.renderer.course import (
     render_courses,
 )
+from nonebot_plugin_canvas_lms.renderer.file import (
+    render_file_tree
+)
 
 __all__ = [
     "render_announcements",
     "render_assignments",
     "render_courses",
+    "render_file_tree",
 ]

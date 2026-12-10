@@ -8,6 +8,7 @@ from canvasapi.file import File
 
 from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
 from nonebot_plugin_canvas_lms.core.config import Config
+from nonebot_plugin_canvas_lms.core.file import TreeNode, build_file_tree
 
 MAX_DIRECT_FILE_SIZE = 50 * 1024 * 1024
 DOWNLOAD_TIMEOUT = 60.0
@@ -137,6 +138,22 @@ async def get_announcement_files(
         lambda c: c.get_course(course_id).get_discussion_topic(topic_id),
     )
     return extract_announcement_files(topic)
+
+
+async def get_course_files(
+    config: Config,
+    course_id: int,
+) -> list[TreeNode]:
+    """获取文件树。
+
+    :param config: 配置项。
+    :course_id: 课程 ID。
+    :returns: 文件树，根目录节点列表。
+    """
+    canvas = get_canvas(config)
+    folders = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id).get_folders())
+    files = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id).get_files())
+    return build_file_tree(folders, files)
 
 
 async def download_file_bytes(

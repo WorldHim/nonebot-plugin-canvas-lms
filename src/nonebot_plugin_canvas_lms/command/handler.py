@@ -60,7 +60,7 @@ async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment
     )
 
 
-def _assignment_arguments(parser: ArgumentParser) -> None:
+def _assignments_arguments(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
     parser.add_argument(
         "--bucket",
@@ -80,6 +80,16 @@ async def reply_assignments(args: Namespace, _event: Event) -> MessageSegment:
             f"- {a}" for a in render_assignments(assignments, config.timezone)
         )
     )
+
+
+def _files_arguments(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+
+
+async def reply_files(args: Namespace, _event: Event) -> MessageSegment:
+    config = get_canvas_config()
+    roots = await get_course_files(config, args.course_id)
+    return MessageSegment.markdown("# Files\n" + render_file_tree(roots))
 
 
 async def reply_subscribe(_args: Namespace, event: Event) -> MessageSegment:
@@ -125,7 +135,13 @@ SUBCOMMANDS = [
         "assignments",
         "list the assignments of the selected course",
         reply_assignments,
-        _assignment_arguments,
+        _assignments_arguments,
+    ),
+    SubCommand(
+        "files",
+        "show files of the selected course",
+        reply_files,
+        _files_arguments,
     ),
     SubCommand("subscribe", "subscribe Canvas updates", reply_subscribe),
     SubCommand("unsubscribe", "unsubscribe Canvas updates", reply_unsubscribe),

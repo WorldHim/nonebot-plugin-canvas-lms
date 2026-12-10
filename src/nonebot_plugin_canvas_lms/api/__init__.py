@@ -14,6 +14,7 @@ from nonebot_plugin_canvas_lms.api.file import (
     extract_assignment_files,
     get_announcement_files,
     get_assignment_files,
+    get_course_files,
 )
 from nonebot_plugin_canvas_lms.api.todo import (
     list_todo,
@@ -29,9 +30,10 @@ __all__ = [
     "extract_assignment_files",
     "get_announcement_files",
     "get_assignment_files",
+    "get_course_files",
     "get_current_user",
     "list_announcements",
     "list_assignments",
     "list_courses",
-    "list_todo",
+    "list_todo"
 ]
