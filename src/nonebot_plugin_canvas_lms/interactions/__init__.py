@@ -73,7 +73,7 @@ async def _handle_attachment_click(
         files = await get_announcement_files(config, int(course_id), int(item_id))
 
     for seq, item in enumerate(files, 1):
-        file, data = await download_file_bytes(config, item["file_id"])
+        file, data = await download_file_bytes(config, item.file_id)
 
         if data is None:
             await matcher.send(MessageSegment.markdown(

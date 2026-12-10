@@ -1,6 +1,6 @@
 import html
 import re
-from typing import Any
+from dataclasses import dataclass
 
 from canvasapi.assignment import Assignment
 from canvasapi.discussion_topic import DiscussionTopic
@@ -18,6 +18,14 @@ _HTML_FILE_REGEX = re.compile(
 )
 
 
+@dataclass(frozen=True, slots=True)
+class FileInfo:
+    file_id: int
+    name: str
+    url: str
+    size: int | None
+
+
 def _clean_html_text(text: str) -> str:
     """去掉 HTML 标签，只留下纯文字作为文件名。
     
@@ -30,28 +38,27 @@ def _clean_html_text(text: str) -> str:
 def _extract_item_files(
     obj: Assignment | DiscussionTopic,
     html_field: str,
-) -> list[dict[str, Any]]:
+) -> list[FileInfo]:
     """从对象的 ``attachments`` 列表和 HTML 正文字段中匹配全部附件。
 
     :param obj: 待查找对象。
     :param html_field: 待查找字段名。
     :returns: 附件列表。
     """
-    files: list[dict[str, Any]] = []
+    files: list[FileInfo] = []
     seen_ids: set[int] = set()
 
     for item in getattr(obj, "attachments", None) or []:
         if not isinstance(item, dict):
             continue
-        file_id = item.get("id")
-        if isinstance(file_id, int):
-            seen_ids.add(file_id)
-        files.append({
-            "file_id": file_id,
-            "name": item.get("display_name") or item.get("filename") or "附件",
-            "url": item.get("url") or item.get("html_url") or "",
-            "size": item.get("size"),
-        })
+        file_id = item.get("id", -1)
+        seen_ids.add(file_id)
+        files.append(FileInfo(
+            file_id=file_id,
+            name=item.get("display_name") or item.get("filename") or "附件",
+            url=item.get("url") or "",
+            size=item.get("size"),
+        ))
 
     body = getattr(obj, html_field, None) or ""
     for url, id_str, link_text in _HTML_FILE_REGEX.findall(body):
@@ -64,17 +71,17 @@ def _extract_item_files(
         if not name or name.lower() == "link":
             name = f"file_{file_id}"
 
-        files.append({
-            "file_id": file_id,
-            "name": name,
-            "url": html.unescape(url),
-            "size": None,
-        })
+        files.append(FileInfo(
+            file_id=file_id,
+            name=name,
+            url=html.unescape(url),
+            size=None,
+        ))
 
     return files
 
 
-def extract_assignment_files(assignment: Assignment) -> list[dict[str, Any]]:
+def extract_assignment_files(assignment: Assignment) -> list[FileInfo]:
     """从作业对象里找出所有附件。
 
     :param assignent: 作业对象。
@@ -83,7 +90,7 @@ def extract_assignment_files(assignment: Assignment) -> list[dict[str, Any]]:
     return _extract_item_files(assignment, "description")
 
 
-def extract_announcement_files(announcement: DiscussionTopic) -> list[dict[str, Any]]:
+def extract_announcement_files(announcement: DiscussionTopic) -> list[FileInfo]:
     """从公告对象里找出所有附件。
 
     :param assignent: 公告对象。
@@ -96,7 +103,7 @@ async def get_assignment_files(
     config: Config,
     course_id: int,
     assignment_id: int,
-) -> list[dict[str, Any]]:
+) -> list[FileInfo]:
     """按课程 ID 和作业 ID 查找附件列表。
 
     :param config: 配置项。
@@ -116,7 +123,7 @@ async def get_announcement_files(
     config: Config,
     course_id: int,
     topic_id: int,
-) -> list[dict[str, Any]]:
+) -> list[FileInfo]:
     """按课程 ID 和公告 ID 去 Canvas 查出这条公告的附件列表。
 
     :param config: 配置项。
