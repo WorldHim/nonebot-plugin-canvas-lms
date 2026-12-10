@@ -87,6 +87,7 @@ def _files_arguments(parser: ArgumentParser) -> None:
 
 
 async def reply_files(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定课程的文件树。"""
     config = get_canvas_config()
     roots = await get_course_files(config, args.course_id)
     return MessageSegment.markdown("# Files\n" + render_file_tree(roots))

@@ -15,7 +15,12 @@ def _render_node(node: TreeNode, depth: int) -> list[str]:
     return lines
 
 
-def render_file_tree(roots: list[TreeNode]):
+def render_file_tree(roots: list[TreeNode]) -> str:
+    """渲染文件树。
+
+    :param roots: 根目录节点列表。
+    :returns: 渲染后的文件树。
+    """
     lines = []
     for node in roots:
         lines += _render_node(node, depth=0)
