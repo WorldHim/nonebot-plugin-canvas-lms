@@ -25,11 +25,11 @@ def _assignment_grade(grade: str | None, points_possible: float | None, grading_
 
 
 def _assignment_extra_info(assignment: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
-    """渲染作业额外信息（截止时间/完成时间/成绩）。
+    """渲染作业附加信息（截止时间/完成时间/成绩）。
 
     :param assignment: 作业信息。
     :param tz: 展示时间的时区。
-    :returns: 渲染后的作业额外信息。
+    :returns: 渲染后的作业附加信息。
     """
     submission = get_field(assignment, "submission")
     if submission is not None:
@@ -50,6 +50,13 @@ def render_assignment(
     tz: tzinfo,
     detailed: bool = False,
 ) -> str:
+    """渲染作业。
+
+    :param a: 作业。
+    :param detailed: 是否显示正文内容。
+    :param tz: 用于展示时间的时区。
+    :returns: 渲染后的公告。
+    """
     name = get_field(a, "name")
     html_url = get_field(a, "html_url")
     extra_info = _assignment_extra_info(a, tz)
@@ -67,7 +74,7 @@ def render_assignments(
     """渲染作业列表。
 
     :param assignments: 作业列表。
-    :param tz: 用于展示截止时间的时区。
+    :param tz: 用于展示时间的时区。
     :returns: 渲染后的作业列表。
     """
     if not assignments:

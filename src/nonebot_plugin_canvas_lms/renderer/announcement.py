@@ -13,7 +13,7 @@ def render_announcement(
 ) -> str:
     """渲染公告。
 
-    :param announcements: 公告。
+    :param a: 公告。
     :param detailed: 是否显示正文内容。
     :returns: 渲染后的公告。
     """
