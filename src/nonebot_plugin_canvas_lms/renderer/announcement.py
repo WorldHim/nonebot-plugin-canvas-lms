@@ -7,7 +7,7 @@ from nonebot_plugin_canvas_lms.core.utils import get_field
 from nonebot_plugin_canvas_lms.renderer.html2md import html_to_markdown, truncate_bytes
 
 
-def _render_announcement(
+def render_announcement(
     a: DiscussionTopic | AnnouncementRecord,
     detailed: bool = False,
 ) -> str:
@@ -35,4 +35,4 @@ def render_announcements(announcements: Sequence[DiscussionTopic | AnnouncementR
     """
     if not announcements:
         return ["Nothing there."]
-    return [_render_announcement(a) for a in announcements]
+    return [render_announcement(a) for a in announcements]

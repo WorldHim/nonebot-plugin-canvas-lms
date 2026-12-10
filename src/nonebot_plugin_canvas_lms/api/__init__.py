@@ -1,4 +1,5 @@
 from nonebot_plugin_canvas_lms.api.announcement import (
+    get_announcement,
     list_announcements,
 )
 from nonebot_plugin_canvas_lms.api.assignment import (
@@ -27,6 +28,7 @@ __all__ = [
     "download_file_bytes",
     "extract_announcement_files",
     "extract_assignment_files",
+    "get_announcement",
     "get_announcement_files",
     "get_assignment_files",
     "get_current_user",
