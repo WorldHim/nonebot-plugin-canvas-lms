@@ -24,10 +24,13 @@ async def get_assignment(
 ) -> Assignment:
     canvas = get_canvas(config)
     course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
-    return course.get_assignment(
-        assignment_id,
-        include=["submission"],
-        all_dates=True,
+    return await run_canvas_call(
+        canvas,
+        lambda _canvas: course.get_assignment(
+            assignment_id,
+            include=["submission"],
+            all_dates=True,
+        ),
     )
 
 
@@ -47,7 +50,10 @@ async def list_assignments(
     """
     canvas = get_canvas(config)
     course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
-    return list(course.get_assignments(
-        include=["submission"],
-        **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
-    ))
+    return await run_canvas_call(
+        canvas,
+        lambda _canvas: list(course.get_assignments(
+            include=["submission"],
+            **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
+        )),
+    )

@@ -14,7 +14,10 @@ async def get_announcement(config: Config, course_id: int, topic_id: int) -> Dis
     """
     canvas = get_canvas(config)
     course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
-    topic = course.get_discussion_topic(topic_id)
+    topic = await run_canvas_call(
+        canvas,
+        lambda _canvas: course.get_discussion_topic(topic_id),
+    )
     if not topic.is_announcement:
         return None
     return topic
