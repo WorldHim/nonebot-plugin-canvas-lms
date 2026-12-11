@@ -1,18 +1,12 @@
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import Any
 
+from nonebot_plugin_canvas_lms.api import ObjectType
 from nonebot_plugin_canvas_lms.core.store import FullRecord
 
 IGNORE_ITEM: frozenset = frozenset([
     "read_state",
 ])
-
-
-class ObjectType(StrEnum):
-    COURSE = "course"
-    ASSIGNMENT = "assignment"
-    ANNOUNCEMENT = "announcement"
 
 
 @dataclass(slots=True)

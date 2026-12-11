@@ -10,6 +10,11 @@ from nonebot_plugin_canvas_lms.core.keyboard import (
     ButtonEntry,
     build_keyboard,
 )
+from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+    AttachmentData,
+    AttachmentSrc,
+    build_attachment_entry,
+)
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
 from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
 from nonebot_plugin_canvas_lms.poll.render import render_event
@@ -23,21 +28,31 @@ GROUP_TITLES: dict[ObjectType, str] = {
 }
 
 
+def _type_src_converter(type: ObjectType) -> AttachmentSrc | None:
+    if type not in AttachmentSrc:
+        return None
+    return AttachmentSrc(type)
+
+
 def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
     """获取推送里有附件的作业和公告。"""
     items: list[ButtonEntry] = []
     for e in events:
-        if e.type not in (ObjectType.ASSIGNMENT, ObjectType.ANNOUNCEMENT):
-            continue
         if e.is_removed:
+            continue
+        type = _type_src_converter(e.type)
+        if e.item_id is None or type is None:
             continue
         new = e.diff[1]
         if not new.get("has_file"):
             continue
-        items.append(ButtonEntry(
-            label=f"📦{new.get("name", new.get("title", ""))}",
-            visited_label=f"✅{new.get("name", new.get("title", ""))}",
-            data=f"att:{e.type}:{e.course_id}:{e.item_id}",
+        items.append(build_attachment_entry(
+            AttachmentData(
+                src=type,
+                course_id=e.course_id,
+                item_id=e.item_id,
+            ),
+            new.get("name", new.get("title", "")),
         ))
     return items
 
