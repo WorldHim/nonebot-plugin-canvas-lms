@@ -1,0 +1,20 @@
+from argparse import Namespace
+
+from nonebot.adapters import Event
+from nonebot.adapters.qq import MessageSegment
+from nonebot.rule import ArgumentParser
+
+from nonebot_plugin_canvas_lms.api.file import get_course_files
+from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.renderer.file import render_file_tree
+
+
+def parse_files(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+
+
+async def reply_files(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定课程的文件树。"""
+    config = get_canvas_config()
+    roots = await get_course_files(config, args.course_id)
+    return MessageSegment.markdown("# Files\n" + render_file_tree(roots))

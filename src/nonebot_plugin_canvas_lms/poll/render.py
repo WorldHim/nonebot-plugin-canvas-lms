@@ -3,18 +3,22 @@ from datetime import tzinfo
 
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
 from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
-from nonebot_plugin_canvas_lms.renderer import *
+from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
+from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
+from nonebot_plugin_canvas_lms.renderer.course import render_course
 
 EventRenderer = Callable[[dict[str, CourseRecord], Event, tzinfo], str]
 
 
 def _render_course(_courses: dict[str, CourseRecord], event: Event, _tz: tzinfo) -> str:
     old, new = event.diff
+    rendered_old = render_course(old)
+    rendered_new = render_course(new)
     if event.is_created:
-        return render_courses([new])[0]
+        return rendered_new
     if event.is_removed:
-        return f"~~{render_courses([old])[0]}~~"
-    return f"{render_courses([new])[0]} ← ~~{render_courses([old])[0]}~~"
+        return f"~~{rendered_old}~~"
+    return f"{rendered_new} ← ~~{rendered_old}~~"
 
 
 def _course_label(courses: dict[str, CourseRecord], course_id: str):
@@ -27,21 +31,27 @@ def _course_label(courses: dict[str, CourseRecord], course_id: str):
 
 
 def _render_assignment(courses: dict[str, CourseRecord], event: Event, tz: tzinfo) -> str:
+    course_label = _course_label(courses, event.course_id)
     old, new = event.diff
+    rendered_old = render_assignment(old, tz)
+    rendered_new = render_assignment(new, tz)
     if event.is_created:
-        return f"{_course_label(courses, event.course_id)}{render_assignments([new], tz)[0]}"
+        return f"{course_label}{rendered_new}"
     if event.is_removed:
-        return f"{_course_label(courses, event.course_id)}~~{render_assignments([old], tz)[0]}~~"
-    return f"{_course_label(courses, event.course_id)}{render_assignments([new], tz)[0]} ← ~~{render_assignments([old], tz)[0]}~~"
+        return f"{course_label}~~{rendered_old}~~"
+    return f"{course_label}{rendered_new} ← ~~{rendered_old}~~"
 
 
 def _render_announcement(courses: dict[str, CourseRecord], event: Event, _tz: tzinfo) -> str:
+    course_label = _course_label(courses, event.course_id)
     old, new = event.diff
+    rendered_old = render_announcement(old)
+    rendered_new = render_announcement(new)
     if event.is_created:
-        return f"{_course_label(courses, event.course_id)}{render_announcements([new])[0]}"
+        return f"{course_label}{rendered_new}"
     if event.is_removed:
-        return f"{_course_label(courses, event.course_id)}~~{render_announcements([old])[0]}~~"
-    return f"{_course_label(courses, event.course_id)}{render_announcements([new])[0]} ← ~~{render_announcements([old])[0]}~~"
+        return f"{course_label}~~{rendered_old}~~"
+    return f"{course_label}{rendered_new} ← ~~{rendered_old}~~"
 
 
 RENDERERS: dict[ObjectType, EventRenderer] = {

@@ -1,0 +1,42 @@
+from argparse import Namespace
+
+from nonebot.adapters import Event
+from nonebot.adapters.qq import MessageSegment
+from nonebot.rule import ArgumentParser
+
+from nonebot_plugin_canvas_lms.api.announcement import (
+    get_announcement,
+    list_announcements,
+)
+from nonebot_plugin_canvas_lms.api.course import list_courses
+from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.renderer.announcement import (
+    render_announcement,
+    render_announcements,
+)
+
+
+def parse_announcement(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+    parser.add_argument("topic_id", type=int, help="the id of the announcement topic")
+
+
+async def reply_announcement(args: Namespace, _event: Event) -> MessageSegment:
+    """回复指定公告的详细信息。"""
+    config = get_canvas_config()
+    announcement = await get_announcement(config, args.course_id, args.topic_id)
+    if announcement is None:
+        return MessageSegment.markdown("No such announcement.")
+    return MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
+
+
+async def reply_announcements(_args: Namespace, _event: Event) -> MessageSegment:
+    """回复当前 Canvas 用户的公告列表。"""
+    config = get_canvas_config()
+    courses = await list_courses(config)
+    announcements = await list_announcements(config, [c.id for c in courses])
+    return MessageSegment.markdown(
+        "# Announcements\n" + "\n".join(
+            f"- {a}" for a in render_announcements(announcements)
+        )
+    )
