@@ -61,7 +61,7 @@ def _render_notify(
     courses: dict[str, CourseRecord],
     events: list[Event],
     tz: tzinfo,
-) -> Message | MessageSegment | None:
+) -> Message | None:
     groups: dict[ObjectType, list[str]] = defaultdict(list)
     for e in events:
         if e.type in NOTIFY_TYPES:
@@ -79,7 +79,7 @@ def _render_notify(
     text = MessageSegment.markdown("\n".join(blocks))
     keyboard = build_keyboard(_collect_attachment_items(events))
     if keyboard is None:
-        return text
+        return Message(text)
     return text + keyboard
 
 

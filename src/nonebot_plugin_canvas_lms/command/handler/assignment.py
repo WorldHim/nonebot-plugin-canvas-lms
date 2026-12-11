@@ -9,8 +9,15 @@ from nonebot_plugin_canvas_lms.api.assignment import (
     get_assignment,
     list_assignments,
 )
+from nonebot_plugin_canvas_lms.api.file import extract_assignment_files
 from nonebot_plugin_canvas_lms.api.todo import list_todo
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
+from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+    AttachmentData,
+    AttachmentSrc,
+    build_attachment_entry,
+)
 from nonebot_plugin_canvas_lms.renderer.assignment import (
     render_assignment,
     render_assignments,
@@ -26,7 +33,21 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     """回复指定作业的详细信息。"""
     config = get_canvas_config()
     assignment = await get_assignment(config, args.course_id, args.assignment_id)
-    return Message(MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}"))
+    text = MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
+    if not extract_assignment_files(assignment):
+        return Message(text)
+
+    keyboard = build_keyboard([build_attachment_entry(
+        AttachmentData(
+            src=AttachmentSrc.ASSIGNMENT,
+            course_id=str(args.course_id),
+            item_id=str(args.assignment_id),
+        ),
+        assignment.name,
+    )])
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
 
 
 def parse_assignments(parser: ArgumentParser) -> None:

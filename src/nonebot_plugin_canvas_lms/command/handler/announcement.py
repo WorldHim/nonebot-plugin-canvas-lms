@@ -9,7 +9,14 @@ from nonebot_plugin_canvas_lms.api.announcement import (
     list_announcements,
 )
 from nonebot_plugin_canvas_lms.api.course import list_courses
+from nonebot_plugin_canvas_lms.api.file import extract_announcement_files
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
+from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+    AttachmentData,
+    AttachmentSrc,
+    build_attachment_entry,
+)
 from nonebot_plugin_canvas_lms.renderer.announcement import (
     render_announcement,
     render_announcements,
@@ -27,7 +34,21 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     announcement = await get_announcement(config, args.course_id, args.topic_id)
     if announcement is None:
         return Message("No such announcement.")
-    return Message(MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}"))
+    text = MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
+    if not extract_announcement_files(announcement):
+            return Message(text)
+
+    keyboard = build_keyboard([build_attachment_entry(
+        AttachmentData(
+            src=AttachmentSrc.ASSIGNMENT,
+            course_id=str(args.course_id),
+            item_id=str(args.topic_id),
+        ),
+        announcement.title,
+    )])
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
 
 
 async def reply_announcements(_args: Namespace, _event: Event) -> Message:
