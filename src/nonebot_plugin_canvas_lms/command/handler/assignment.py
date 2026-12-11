@@ -1,7 +1,7 @@
 from argparse import Namespace
 
 from nonebot.adapters import Event
-from nonebot.adapters.qq import MessageSegment
+from nonebot.adapters.qq import Message, MessageSegment
 from nonebot.rule import ArgumentParser
 
 from nonebot_plugin_canvas_lms.api.assignment import (
@@ -22,11 +22,11 @@ def parse_assignment(parser: ArgumentParser) -> None:
     parser.add_argument("assignment_id", type=int, help="the id of the assignment")
 
 
-async def reply_assignment(args: Namespace, _event: Event) -> MessageSegment:
+async def reply_assignment(args: Namespace, _event: Event) -> Message:
     """回复指定作业的详细信息。"""
     config = get_canvas_config()
     assignment = await get_assignment(config, args.course_id, args.assignment_id)
-    return MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
+    return Message(MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}"))
 
 
 def parse_assignments(parser: ArgumentParser) -> None:
@@ -40,18 +40,22 @@ def parse_assignments(parser: ArgumentParser) -> None:
     )
 
 
-async def reply_assignments(args: Namespace, _event: Event) -> MessageSegment:
+async def reply_assignments(args: Namespace, _event: Event) -> Message:
     """回复指定课程的作业列表。"""
     config = get_canvas_config()
-    assignments = await list_assignments(config, args.course_id, args.bucket)
-    return MessageSegment.markdown(
+    assignments = await list_assignments(
+        config,
+        course_id=args.course_id,
+        bucket=args.bucket,
+    )
+    return Message(MessageSegment.markdown(
         "# Assignments\n" + "\n".join(
             f"- {a}" for a in render_assignments(assignments, config.timezone)
         )
-    )
+    ))
 
 
-async def reply_todo(_args: Namespace, _event: Event) -> MessageSegment:
+async def reply_todo(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的待办列表。"""
     config = get_canvas_config()
     todo = await list_todo(config)
@@ -60,8 +64,8 @@ async def reply_todo(_args: Namespace, _event: Event) -> MessageSegment:
         for item in todo
         if isinstance(getattr(item, "assignment", None), dict)
     ]
-    return MessageSegment.markdown(
+    return Message(MessageSegment.markdown(
         "# Todo\n" + "\n".join(
             f"- {a}" for a in render_assignments(assignments, config.timezone)
         )
-    )
+    ))

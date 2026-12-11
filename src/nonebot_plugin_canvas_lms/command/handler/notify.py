@@ -2,28 +2,28 @@ from argparse import Namespace
 from datetime import UTC, datetime
 
 from nonebot.adapters import Event
-from nonebot.adapters.qq import MessageSegment
+from nonebot.adapters.qq import Message
 
 from nonebot_plugin_canvas_lms.core.subscribe import Subscription, edit_subscription
 from nonebot_plugin_canvas_lms.poll.runner import PollStatus, run_poll
 
 
-async def reply_subscribe(_args: Namespace, event: Event) -> MessageSegment:
+async def reply_subscribe(_args: Namespace, event: Event) -> Message:
     """订阅 Canvas 更新通知。"""
     edit_subscription(Subscription(
         openid=event.get_user_id(),
         created_at=datetime.now(UTC).isoformat()
     ))
-    return MessageSegment.markdown("Canvas notify subscribed.")
+    return Message("Canvas notify subscribed.")
 
 
 async def reply_unsubscribe(_args: Namespace, _event: Event):
     """取消订阅 Canvas 更新通知。"""
     edit_subscription(None)
-    return MessageSegment.markdown("Canvas notify unsubscribed.")
+    return Message("Canvas notify unsubscribed.")
 
 
-async def reply_refresh(_args: Namespace, _event: Event) -> MessageSegment:
+async def reply_refresh(_args: Namespace, _event: Event) -> Message:
     """手动触发 Canvas 更新检查。"""
     result = await run_poll(manual=True)
     match result.status:
@@ -39,4 +39,4 @@ async def reply_refresh(_args: Namespace, _event: Event) -> MessageSegment:
             text = f"Canvas notify sent: {len(result.events or [])} change(s)."
         case PollStatus.FAILED:
             text = f"Canvas poll failed: {result.error}"
-    return MessageSegment.markdown(text)
+    return Message(text)
