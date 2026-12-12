@@ -42,9 +42,9 @@ class ButtonEntry:
     style: int = 1
     enter: bool | None = None
 
-    def build_button(self, idx: int) -> Button:
+    def build_button(self, id: str) -> Button:
         return Button(
-            id=str(idx),
+            id=id,
             render_data=RenderData(
                 label=self.label,
                 visited_label=self.visited_label,
@@ -81,7 +81,7 @@ def build_keyboard(
     for ri, button_row in enumerate(button_rows, 1):
         row = []
         for ci, button in enumerate(button_row, 1):
-            row.append(button.build_button(ri * ci))
+            row.append(button.build_button(f"{ri}-{ci}"))
         rows.append(InlineKeyboardRow(buttons=row))
 
     if not rows:
