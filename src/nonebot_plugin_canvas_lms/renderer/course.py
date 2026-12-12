@@ -3,12 +3,15 @@ from collections.abc import Sequence
 from canvasapi.course import Course
 
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
+from nonebot_plugin_canvas_lms.core.utils import get_field
 
 
 def render_course(c: Course | CourseRecord) -> str:
-    if isinstance(c, Course):
-        return f"[{c.course_code} {c.name}]({c.html_url}) ({c.id})"
-    return f"[{c['course_code']} {c['name']}]({c['html_url']}) ({c['id']})"
+    course_code = get_field(c, "course_code", "")
+    name = get_field(c, "name", "")
+    html_url = get_field(c, "html_url", "")
+    id = get_field(c, "id", "")
+    return f"[{course_code} {name}]({html_url}) ({id})"
 
 
 def render_courses(courses: Sequence[Course | CourseRecord]) -> list[str]:
