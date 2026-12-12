@@ -18,7 +18,10 @@ from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentSrc,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.core.keyboard.command import build_command_entry, canvas_command
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    canvas_command,
+)
 from nonebot_plugin_canvas_lms.renderer.assignment import (
     render_assignment,
     render_assignments,
