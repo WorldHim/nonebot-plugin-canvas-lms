@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Protocol
 
 from nonebot import logger
 from nonebot.adapters.qq import MessageSegment
@@ -24,21 +25,47 @@ class ActionType(IntEnum):
     COMMAND = 2
 
 
+class ButtonPayload(Protocol):
+    @property
+    def type(self) -> ActionType: ...
+    def __str__(self) -> str: ...
+
+
 @dataclass(frozen=True, slots=True)
-class ButtonData:
+class CallbackData:
     prefix: str
-    args: list[str]
+    args: tuple[str, ...]
+
+    @property
+    def type(self) -> ActionType:
+        return ActionType.CALLBACK
 
     def __str__(self) -> str:
-        return ":".join([self.prefix] + self.args)
+        return ":".join([self.prefix, *self.args])
+
+
+@dataclass(frozen=True, slots=True)
+class CommandData:
+    prefix: str = "/"
+    name: str = "canvas"
+    subcommand: str = ""
+    args: tuple[str, ...] = ()
+
+    @property
+    def type(self) -> ActionType:
+        return ActionType.COMMAND
+
+    def __str__(self) -> str:
+        if not self.subcommand:
+            return f"{self.prefix}{self.name}"
+        return " ".join((f"{self.prefix}{self.name}", self.subcommand, *self.args))
 
 
 @dataclass(frozen=True, slots=True)
 class ButtonEntry:
     label: str
     visited_label: str
-    data: ButtonData
-    type: ActionType
+    data: ButtonPayload
     style: int = 1
     enter: bool | None = None
 
@@ -51,7 +78,7 @@ class ButtonEntry:
                 style=self.style,
             ),
             action=Action(
-                type=self.type,
+                type=self.data.type,
                 permission=Permission(type=2),
                 data=str(self.data),
                 enter=self.enter,
@@ -91,7 +118,7 @@ def build_keyboard(
     )
 
 
-def parse_data(data: str) -> ButtonData:
+def parse_callback_data(data: str) -> CallbackData:
     """把 ``button_data`` 转成前缀与参数。"""
     prefix, _, rest = data.partition(":")
-    return ButtonData(prefix=prefix, args=rest.split(":") if rest else [])
+    return CallbackData(prefix=prefix, args=tuple(rest.split(":")) if rest else ())

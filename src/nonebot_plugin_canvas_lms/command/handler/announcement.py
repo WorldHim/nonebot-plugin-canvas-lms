@@ -36,16 +36,18 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
         return Message("No such announcement.")
     text = MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
     if not extract_announcement_files(announcement):
-            return Message(text)
+        return Message(text)
 
-    keyboard = build_keyboard([build_attachment_entry(
-        AttachmentData(
-            src=AttachmentSrc.ANNOUNCEMENT,
-            course_id=str(args.course_id),
-            item_id=str(args.topic_id),
+    keyboard = build_keyboard([
+        build_attachment_entry(
+            AttachmentData(
+                src=AttachmentSrc.ANNOUNCEMENT,
+                course_id=str(args.course_id),
+                item_id=str(args.topic_id),
+            ),
+            announcement.title,
         ),
-        announcement.title,
-    )])
+    ])
     if keyboard is None:
         return Message(text)
     return text + keyboard

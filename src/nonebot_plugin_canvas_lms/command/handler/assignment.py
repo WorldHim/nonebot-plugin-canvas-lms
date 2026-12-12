@@ -18,6 +18,7 @@ from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentSrc,
     build_attachment_entry,
 )
+from nonebot_plugin_canvas_lms.core.keyboard.command import build_command_entry, canvas_command
 from nonebot_plugin_canvas_lms.renderer.assignment import (
     render_assignment,
     render_assignments,
@@ -37,14 +38,24 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     if not extract_assignment_files(assignment):
         return Message(text)
 
-    keyboard = build_keyboard([build_attachment_entry(
-        AttachmentData(
-            src=AttachmentSrc.ASSIGNMENT,
-            course_id=str(args.course_id),
-            item_id=str(args.assignment_id),
+    keyboard = build_keyboard([
+        build_command_entry(
+            canvas_command(
+                "assignments",
+                args.course_id,
+            ),
+            label="📋Assignments list",
+            enter=True,
         ),
-        assignment.name,
-    )])
+        build_attachment_entry(
+            AttachmentData(
+                src=AttachmentSrc.ASSIGNMENT,
+                course_id=str(args.course_id),
+                item_id=str(args.assignment_id),
+            ),
+            assignment.name,
+        ),
+    ])
     if keyboard is None:
         return Message(text)
     return text + keyboard

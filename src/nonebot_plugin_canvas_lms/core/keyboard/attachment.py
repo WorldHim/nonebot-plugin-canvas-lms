@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from nonebot_plugin_canvas_lms.api import ObjectType
-from nonebot_plugin_canvas_lms.core.keyboard import ActionType, ButtonData, ButtonEntry
+from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, CallbackData
 
 ATTACHMENT_PREFIX = "att"
 
@@ -25,15 +25,14 @@ def build_attachment_entry(
     return ButtonEntry(
         label=f"📦{raw_label}",
         visited_label=f"✅{raw_label}",
-        data=ButtonData(
+        data=CallbackData(
             prefix=ATTACHMENT_PREFIX,
             args=[data.src, data.course_id, data.item_id],
         ),
-        type=ActionType.CALLBACK,
     )
 
 
-def parse_attachment_data(data: ButtonData) -> AttachmentData | None:
+def parse_attachment_data(data: CallbackData) -> AttachmentData | None:
     if not data or data.prefix != ATTACHMENT_PREFIX:
         return None
     if len(data.args) != 3:

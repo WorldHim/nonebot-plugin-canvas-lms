@@ -12,7 +12,7 @@ from nonebot_plugin_canvas_lms.api.file import (
 )
 from nonebot_plugin_canvas_lms.core.config import Config, get_canvas_config
 from nonebot_plugin_canvas_lms.core.errors import CanvasError
-from nonebot_plugin_canvas_lms.core.keyboard import ButtonData
+from nonebot_plugin_canvas_lms.core.keyboard import CallbackData
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentSrc,
     parse_attachment_data,
@@ -116,7 +116,7 @@ async def handle_attachment_button(
     bot: QQBot,
     event: InteractionCreateEvent,
     matcher: Matcher,
-    button_data: ButtonData,
+    button_data: CallbackData,
 ) -> None:
     config = get_canvas_config()
     att_data = parse_attachment_data(button_data)
