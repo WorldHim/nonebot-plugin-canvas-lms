@@ -23,7 +23,7 @@ def canvas_command(subcommand: str, *args: int | str | None) -> CommandData:
     )
 
 
-def detail_command(type: ObjectType, course_id: int | str, item_id: int | str) -> CommandData:
+def detail_command(type: ObjectType, course_id: int | str, item_id: int | str | None = None) -> CommandData:
     return canvas_command(get_detail_subcommand(type), course_id, item_id)
 
 

@@ -13,9 +13,8 @@ def render_course(
     course_code = get_field(c, "course_code", "")
     name = get_field(c, "name", "")
     html_url = get_field(c, "html_url", "")
-    id = get_field(c, "id", "")
     if not detailed:
-        return f"[{course_code} {name}]({html_url}) ({id})"
+        return f"[{course_code} {name}]({html_url})"
     term = get_field(c, "term")
     teachers = get_field(c, "teachers")
     title = f"[{name}]({html_url})"

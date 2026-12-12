@@ -8,6 +8,7 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
+    detail_command,
     list_command,
 )
 from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
@@ -51,8 +52,22 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的课程列表。"""
     config = get_canvas_config()
     courses = await list_courses(config)
-    return Message(MessageSegment.markdown(
-        "# Courses\n" + "\n".join(
-            f"- {c}" for c in render_courses(courses)
+    lines = ["# Courses"]
+    buttons = []
+    for idx, c in enumerate(courses, 1):
+        lines.append(f"{idx}. {render_course(c)}")
+        buttons.append(
+            build_command_entry(
+                detail_command(
+                    ObjectType.COURSE,
+                    course_id=c.id,
+                ),
+                label=str(idx),
+                enter=True,
+            )
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
