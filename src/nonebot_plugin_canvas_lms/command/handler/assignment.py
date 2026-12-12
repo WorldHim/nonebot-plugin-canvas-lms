@@ -22,7 +22,7 @@ from nonebot_plugin_canvas_lms.core.keyboard.command import (
     detail_command,
     list_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
+from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
 from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
 
 
@@ -40,7 +40,7 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     buttons = [
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
-            label="📝 Assignments list",
+            label=f"{OBJECT_SPECS[ObjectType.ASSIGNMENT].title} list",
             enter=True,
         ),
     ]
@@ -79,7 +79,7 @@ async def reply_assignments(args: Namespace, _event: Event) -> Message:
     assignments = await list_assignments(config, args.course_id, bucket=args.bucket)
     if not assignments:
         return Message("Nothing there.")
-    lines = ["# 📝 Assignments"]
+    lines = [f"# {OBJECT_SPECS[ObjectType.ASSIGNMENT].title}"]
     buttons = []
     for idx, a in enumerate(assignments, 1):
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")

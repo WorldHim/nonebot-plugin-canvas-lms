@@ -11,8 +11,8 @@ from nonebot_plugin_canvas_lms.core.keyboard.command import (
     detail_command,
     list_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
-from nonebot_plugin_canvas_lms.renderer.course import render_course, render_courses
+from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
+from nonebot_plugin_canvas_lms.renderer.course import render_course
 
 
 def parse_course(parser: ArgumentParser) -> None:
@@ -52,7 +52,7 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的课程列表。"""
     config = get_canvas_config()
     courses = await list_courses(config)
-    lines = ["# 📚 Courses"]
+    lines = [f"# {OBJECT_SPECS[ObjectType.COURSE].title}"]
     buttons = []
     for idx, c in enumerate(courses, 1):
         lines.append(f"{idx}. {render_course(c)}")
