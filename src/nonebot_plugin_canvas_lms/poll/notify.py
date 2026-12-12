@@ -7,6 +7,7 @@ from nonebot.adapters.qq import Message, MessageSegment
 
 from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
 from nonebot_plugin_canvas_lms.core.keyboard import (
+    MAX_ROWS,
     ButtonEntry,
     build_keyboard,
 )
@@ -14,10 +15,14 @@ from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
     build_attachment_entry,
 )
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    detail_command,
+)
+from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
 from nonebot_plugin_canvas_lms.core.store import CourseRecord, FullRecord
-from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
+from nonebot_plugin_canvas_lms.poll.diff import Event
 from nonebot_plugin_canvas_lms.poll.render import render_event, render_time_reminder
-from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS
 
 
 def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
@@ -41,14 +46,21 @@ def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
         ))
     return items
 
-def _collect_reminder_attachment_items(
+
+def _collect_reminder_items(
     current: FullRecord,
     reminders: list[tuple[str, str, int]],
 ) -> list[ButtonEntry]:
-    """获取截止提醒里有附件的作业。"""
+    """为每份作业生成正文按钮，有附件时再添加附件按钮。"""
     items: list[ButtonEntry] = []
     for course_id, assignment_id, _stage in reminders:
         assignment = current.assignments[course_id][assignment_id]
+        name = assignment.get("name") or "Assignment"
+        items.append(build_command_entry(
+            detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
+            label=f"📄{name}",
+            enter=True,
+        ))
         if not assignment.get("has_file"):
             continue
         items.append(build_attachment_entry(
@@ -57,10 +69,9 @@ def _collect_reminder_attachment_items(
                 course_id=course_id,
                 item_id=assignment_id,
             ),
-            assignment.get("name") or "Assignment",
+            name,
         ))
     return items
-
 
 
 def _render_notify(
@@ -102,13 +113,10 @@ def _render_reminders(
         blocks.append(f"- {line}")
 
     text = MessageSegment.markdown("\n".join(blocks))
-    keyboard = build_keyboard(
-        _collect_reminder_attachment_items(current, reminders)
-    )
+    keyboard = build_keyboard(_collect_reminder_items(current, reminders), columns=2)
     if keyboard is None:
         return Message(text)
     return text + keyboard
-
 
 
 async def send_notify(
@@ -141,10 +149,14 @@ async def send_reminders(
     tz: tzinfo,
 ) -> None:
     """向订阅用户推送作业截止提醒。"""
-    text = _render_reminders(current, reminders, tz)
-    if text is None:
+    if not reminders:
         return
     bot = next((b for b in get_bots().values() if isinstance(b, QQBot)), None)
     if bot is None:
         raise CanvasUnavailableError("No QQ bot connected")
-    await bot.send_to_c2c(openid, text)
+    # 每份作业最多两个按钮，按双列键盘的行数分批，避免按钮被截断。
+    for start in range(0, len(reminders), MAX_ROWS):
+        batch = reminders[start:start + MAX_ROWS]
+        text = _render_reminders(current, batch, tz)
+        if text is not None:
+            await bot.send_to_c2c(openid, text)
