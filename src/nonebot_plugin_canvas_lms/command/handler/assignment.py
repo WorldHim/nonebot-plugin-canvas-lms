@@ -40,7 +40,7 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     buttons = [
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
-            label="📋Assignments list",
+            label="📝Assignments list",
             enter=True,
         ),
     ]

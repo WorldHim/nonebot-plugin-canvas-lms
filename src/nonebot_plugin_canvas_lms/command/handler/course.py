@@ -27,17 +27,17 @@ async def reply_course(args: Namespace, _event: Event):
     buttons = [
         build_command_entry(
             list_command(ObjectType.COURSE),
-            label="📋Courses list",
+            label="📚Courses list",
             enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
-            label="📋Assignments list",
+            label="📝Assignments list",
             enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
-            label="📋Announcements list",
+            label="📢Announcements list",
             enter=True,
         ),
     ]
