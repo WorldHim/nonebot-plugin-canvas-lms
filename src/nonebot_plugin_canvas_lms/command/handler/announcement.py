@@ -8,7 +8,6 @@ from nonebot_plugin_canvas_lms.api.announcement import (
     get_announcement,
     list_announcements,
 )
-from nonebot_plugin_canvas_lms.api.course import list_courses
 from nonebot_plugin_canvas_lms.api.file import extract_announcement_files
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
@@ -16,6 +15,10 @@ from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
     AttachmentSrc,
     build_attachment_entry,
+)
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    canvas_command,
 )
 from nonebot_plugin_canvas_lms.renderer.announcement import (
     render_announcement,
@@ -39,6 +42,14 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
         return Message(text)
 
     keyboard = build_keyboard([
+        build_command_entry(
+            canvas_command(
+                "announcements",
+                args.course_id,
+            ),
+            label="📋Announcements list",
+            enter=True,
+        ),
         build_attachment_entry(
             AttachmentData(
                 src=AttachmentSrc.ANNOUNCEMENT,
@@ -53,11 +64,14 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     return text + keyboard
 
 
-async def reply_announcements(_args: Namespace, _event: Event) -> Message:
-    """回复当前 Canvas 用户的公告列表。"""
+def parse_announcements(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+
+
+async def reply_announcements(args: Namespace, _event: Event) -> Message:
+    """回复指定课程的公告列表。"""
     config = get_canvas_config()
-    courses = await list_courses(config)
-    announcements = await list_announcements(config, [c.id for c in courses])
+    announcements = await list_announcements(config, args.course_id)
     return Message(MessageSegment.markdown(
         "# Announcements\n" + "\n".join(
             f"- {a}" for a in render_announcements(announcements)

@@ -23,7 +23,7 @@ async def get_announcement(config: Config, course_id: int, topic_id: int) -> Dis
     return topic
 
 
-async def list_announcements(config: Config, course_ids: list[int]) -> list[DiscussionTopic]:
+async def list_announcements(config: Config, course_id: int) -> list[DiscussionTopic]:
     """列出指定课程公告。
 
     :param config: 配置项。
@@ -31,4 +31,5 @@ async def list_announcements(config: Config, course_ids: list[int]) -> list[Disc
     :returns: 公告列表。
     """
     canvas = get_canvas(config)
-    return await run_canvas_call(canvas, lambda canvas: list(canvas.get_announcements(course_ids)))
+    course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
+    return await run_canvas_call(canvas, lambda _canvas: list(course.get_discussion_topics(only_announcements=True)))

@@ -2,6 +2,7 @@ from nonebot_plugin_canvas_lms.command.registry import SubCommand
 
 from .announcement import (
     parse_announcement,
+    parse_announcements,
     reply_announcement,
     reply_announcements,
 )
@@ -30,7 +31,12 @@ SUBCOMMANDS = [
         reply_announcement,
         parse_announcement,
     ),
-    SubCommand("announcements", "show announcements", reply_announcements),
+    SubCommand(
+        "announcements",
+        "show announcements of the selected course",
+        reply_announcements,
+        parse_announcements,
+    ),
     SubCommand(
         "assignment",
         "show assignment detail",
