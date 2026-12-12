@@ -54,7 +54,7 @@ def _render_notify(
             groups[e.type].append(line)
     if not groups:
         return None
-    blocks = ["# Canvas updates:"]
+    blocks = ["# 📬 Canvas updates"]
     for type, spec in OBJECT_SPECS.items():
         updates = groups.get(type)
         if updates:

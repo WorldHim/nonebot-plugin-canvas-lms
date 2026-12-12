@@ -28,17 +28,17 @@ async def reply_course(args: Namespace, _event: Event):
     buttons = [
         build_command_entry(
             list_command(ObjectType.COURSE),
-            label="📚Courses list",
+            label="📚 Courses list",
             enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
-            label="📝Assignments list",
+            label="📝 Assignments list",
             enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
-            label="📢Announcements list",
+            label="📢 Announcements list",
             enter=True,
         ),
     ]
@@ -52,7 +52,7 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的课程列表。"""
     config = get_canvas_config()
     courses = await list_courses(config)
-    lines = ["# Courses"]
+    lines = ["# 📚 Courses"]
     buttons = []
     for idx, c in enumerate(courses, 1):
         lines.append(f"{idx}. {render_course(c)}")

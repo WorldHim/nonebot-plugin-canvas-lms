@@ -40,7 +40,7 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     buttons = [
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
-            label="📝Assignments list",
+            label="📝 Assignments list",
             enter=True,
         ),
     ]
@@ -79,7 +79,7 @@ async def reply_assignments(args: Namespace, _event: Event) -> Message:
     assignments = await list_assignments(config, args.course_id, bucket=args.bucket)
     if not assignments:
         return Message("Nothing there.")
-    lines = ["# Assignments"]
+    lines = ["# 📝 Assignments"]
     buttons = []
     for idx, a in enumerate(assignments, 1):
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
@@ -108,7 +108,7 @@ async def reply_todo(_args: Namespace, _event: Event) -> Message:
     ]
     if not assignments:
         return Message("Nothing there.")
-    lines = ["# Assignments"]
+    lines = ["# 📌 Todo"]
     buttons = []
     for idx, a in enumerate(assignments, 1):
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")

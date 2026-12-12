@@ -40,7 +40,7 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     buttons = [
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
-            label="📢Announcements list",
+            label="📢 Announcements list",
             enter=True,
         ),
     ]
@@ -72,7 +72,7 @@ async def reply_announcements(args: Namespace, _event: Event) -> Message:
     announcements = await list_announcements(config, args.course_id)
     if not announcements:
         return Message("Nothing there.")
-    lines = ["# Announcements"]
+    lines = ["# 📢 Announcements"]
     buttons = []
     for idx, a in enumerate(announcements, 1):
         lines.append(f"{idx}. {render_announcement(a)}")

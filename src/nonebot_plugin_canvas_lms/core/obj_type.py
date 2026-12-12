@@ -18,18 +18,18 @@ class ObjectSpec:
 
 OBJECT_SPECS: dict[ObjectType, ObjectSpec] = {
     ObjectType.COURSE: ObjectSpec(
-        title="Courses",
+        title="📚 Courses",
         detail_subcommand="course",
         list_subcommand="courses",
     ),
     ObjectType.ASSIGNMENT: ObjectSpec(
-        title="Assignments",
+        title="📝 Assignments",
         detail_subcommand="assignment",
         list_subcommand="assignments",
         attachable=True,
     ),
     ObjectType.ANNOUNCEMENT: ObjectSpec(
-        title="Announcements",
+        title="📢 Announcements",
         detail_subcommand="announcement",
         list_subcommand="announcements",
         attachable=True,
