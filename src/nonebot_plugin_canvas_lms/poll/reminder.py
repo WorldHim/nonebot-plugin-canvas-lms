@@ -3,9 +3,9 @@ from datetime import UTC, datetime, timedelta
 from nonebot_plugin_canvas_lms.core.store import AssignmentRecord, FullRecord
 from nonebot_plugin_canvas_lms.core.time import parse_datetime
 
-HOURS = [24, 12, 3, 0]
+REMIND_HOURS = [24, 12, 3, 0]
 # 最后一个边界限定截止后仍可补发提醒的时间。
-STAGE_BOUNDS = [timedelta(hours=hour) for hour in HOURS] + [timedelta(days=-90)]
+STAGE_BOUNDS = [timedelta(hours=hour) for hour in REMIND_HOURS] + [timedelta(days=-90)]
 
 
 def get_reminder_stage(assignment: AssignmentRecord) -> int | None:
@@ -30,7 +30,7 @@ def get_reminder_stage(assignment: AssignmentRecord) -> int | None:
         return None
 
     remaining = due - datetime.now(UTC)
-    for stage in range(len(HOURS)):
+    for stage in range(len(REMIND_HOURS)):
         if if_reminded[stage]:
             continue
         if STAGE_BOUNDS[stage + 1] < remaining <= STAGE_BOUNDS[stage]:
