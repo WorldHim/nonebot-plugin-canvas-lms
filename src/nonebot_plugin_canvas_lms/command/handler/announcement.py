@@ -20,10 +20,7 @@ from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
     canvas_command,
 )
-from nonebot_plugin_canvas_lms.renderer.announcement import (
-    render_announcement,
-    render_announcements,
-)
+from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
 
 
 def parse_announcement(parser: ArgumentParser) -> None:
@@ -75,8 +72,25 @@ async def reply_announcements(args: Namespace, _event: Event) -> Message:
     """回复指定课程的公告列表。"""
     config = get_canvas_config()
     announcements = await list_announcements(config, args.course_id)
-    return Message(MessageSegment.markdown(
-        "# Announcements\n" + "\n".join(
-            f"- {a}" for a in render_announcements(announcements)
+    if not announcements:
+        return Message("Nothing there.")
+    lines = ["# Announcements"]
+    buttons = []
+    for idx, a in enumerate(announcements, 1):
+        lines.append(f"{idx}. {render_announcement(a)}")
+        buttons.append(
+            build_command_entry(
+                canvas_command(
+                    "announcement",
+                    args.course_id,
+                    a.id,
+                ),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard

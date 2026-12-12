@@ -22,10 +22,7 @@ from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
     canvas_command,
 )
-from nonebot_plugin_canvas_lms.renderer.assignment import (
-    render_assignment,
-    render_assignments,
-)
+from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
 
 
 def parse_assignment(parser: ArgumentParser) -> None:
@@ -81,16 +78,29 @@ def parse_assignments(parser: ArgumentParser) -> None:
 async def reply_assignments(args: Namespace, _event: Event) -> Message:
     """回复指定课程的作业列表。"""
     config = get_canvas_config()
-    assignments = await list_assignments(
-        config,
-        course_id=args.course_id,
-        bucket=args.bucket,
-    )
-    return Message(MessageSegment.markdown(
-        "# Assignments\n" + "\n".join(
-            f"- {a}" for a in render_assignments(assignments, config.timezone)
+    assignments = await list_assignments(config, args.course_id, bucket=args.bucket)
+    if not assignments:
+        return Message("Nothing there.")
+    lines = ["# Assignments"]
+    buttons = []
+    for idx, a in enumerate(assignments, 1):
+        lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
+        buttons.append(
+            build_command_entry(
+                canvas_command(
+                    "assignment",
+                    args.course_id,
+                    a.id,
+                ),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
 
 
 async def reply_todo(_args: Namespace, _event: Event) -> Message:
@@ -102,8 +112,25 @@ async def reply_todo(_args: Namespace, _event: Event) -> Message:
         for item in todo
         if isinstance(getattr(item, "assignment", None), dict)
     ]
-    return Message(MessageSegment.markdown(
-        "# Todo\n" + "\n".join(
-            f"- {a}" for a in render_assignments(assignments, config.timezone)
+    if not assignments:
+        return Message("Nothing there.")
+    lines = ["# Assignments"]
+    buttons = []
+    for idx, a in enumerate(assignments, 1):
+        lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
+        buttons.append(
+            build_command_entry(
+                canvas_command(
+                    "assignment",
+                    a['course_id'],
+                    a['id'],
+                ),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
