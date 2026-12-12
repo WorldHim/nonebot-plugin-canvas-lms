@@ -5,6 +5,12 @@ from nonebot.adapters.qq import Message, MessageSegment
 
 from nonebot_plugin_canvas_lms.api.course import get_course, list_courses
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
+from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    list_command,
+)
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 from nonebot_plugin_canvas_lms.renderer.course import render_course, render_courses
 
 
@@ -16,8 +22,30 @@ async def reply_course(args: Namespace, _event: Event):
     """回复指定课程的详细信息。"""
     config = get_canvas_config()
     course = await get_course(config, args.course_id)
-    text = f"## {render_course(course, detailed=True)}"
-    return Message(MessageSegment.markdown(text))
+    text = MessageSegment.markdown(f"## {render_course(course, detailed=True)}")
+
+    buttons = [
+        build_command_entry(
+            list_command(ObjectType.COURSE),
+            label="📋Courses list",
+            enter=True,
+        ),
+        build_command_entry(
+            list_command(ObjectType.ASSIGNMENT, args.course_id),
+            label="📋Assignments list",
+            enter=True,
+        ),
+        build_command_entry(
+            list_command(ObjectType.ANNOUNCEMENT, args.course_id),
+            label="📋Announcements list",
+            enter=True,
+        ),
+    ]
+    keyboard = build_keyboard(buttons)
+
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
 
 async def reply_courses(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的课程列表。"""

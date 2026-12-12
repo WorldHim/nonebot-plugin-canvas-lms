@@ -15,21 +15,19 @@ def _get_command_start() -> str:
     return next((s for s in sorted(starts) if s), "")
 
 
-def canvas_command(subcommand: str, *args: int | str) -> CommandData:
+def canvas_command(subcommand: str, *args: int | str | None) -> CommandData:
     return CommandData(
         prefix=_get_command_start(),
         subcommand=subcommand,
-        args=tuple(str(a) for a in args),
+        args=tuple(str(a) for a in args if a is not None),
     )
 
 
 def detail_command(type: ObjectType, course_id: int | str, item_id: int | str) -> CommandData:
-    """``/canvas assignment <course_id> <item_id>``"""
     return canvas_command(get_detail_subcommand(type), course_id, item_id)
 
 
-def list_command(type: ObjectType, course_id: int | str) -> CommandData:
-    """``/canvas assignments <course_id>``"""
+def list_command(type: ObjectType, course_id: int | str | None = None) -> CommandData:
     return canvas_command(get_list_subcommand(type), course_id)
 
 
