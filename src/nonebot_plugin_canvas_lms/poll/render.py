@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from datetime import tzinfo
 
-from nonebot_plugin_canvas_lms.core.store import CourseRecord
+from nonebot_plugin_canvas_lms.core.store import CourseRecord, FullRecord
+from nonebot_plugin_canvas_lms.core.time import format_remaining_time, parse_datetime
 from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
 from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
 from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
@@ -52,6 +53,20 @@ def _render_announcement(courses: dict[str, CourseRecord], event: Event, _tz: tz
     if event.is_removed:
         return f"{course_label}~~{rendered_old}~~"
     return f"{course_label}{rendered_new} ← ~~{rendered_old}~~"
+
+
+def render_time_reminder(
+    current: FullRecord,
+    reminder: tuple[str, str, int],
+    tz: tzinfo,
+) -> str:
+    """渲染单份作业的截止提醒。"""
+    course_id, assignment_id, _stage = reminder
+    assignment = current.assignments[course_id][assignment_id]
+    due = parse_datetime(assignment["due_at"])
+    due_time = due.astimezone(tz).strftime("%H:%M")
+    remaining = format_remaining_time(due)
+    return f"{render_assignment(assignment, tz)} - Due at:{due_time} - {remaining}"
 
 
 RENDERERS: dict[ObjectType, EventRenderer] = {

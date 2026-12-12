@@ -26,6 +26,7 @@ class AssignmentRecord(TypedDict):
     points_possible: float | None
     grading_type: str | None
     has_file: bool | None
+    if_reminded: list[bool]
 
 
 class AnnouncementRecord(TypedDict):

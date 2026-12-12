@@ -6,6 +6,7 @@ from nonebot_plugin_canvas_lms.core.store import FullRecord
 
 IGNORE_ITEM: frozenset = frozenset([
     "read_state",
+    "if_reminded",
 ])
 
 

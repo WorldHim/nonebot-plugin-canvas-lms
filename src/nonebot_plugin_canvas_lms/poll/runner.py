@@ -12,7 +12,8 @@ from nonebot_plugin_canvas_lms.core.store import CourseRecord, update_state
 from nonebot_plugin_canvas_lms.core.subscribe import load_subscription
 from nonebot_plugin_canvas_lms.poll.diff import Event, diff
 from nonebot_plugin_canvas_lms.poll.fetch import fetch
-from nonebot_plugin_canvas_lms.poll.notify import send_notify
+from nonebot_plugin_canvas_lms.poll.notify import send_notify, send_reminders
+from nonebot_plugin_canvas_lms.poll.reminder import collect_reminders
 
 _poll_lock = asyncio.Lock()
 
@@ -66,16 +67,28 @@ async def _poll() -> PollResult:
             s["last_poll_at"] = datetime.now(UTC).isoformat()
             s["last_error"] = None
             return None
+
+        # 截止时间未变时沿用已发送的提醒记录。
+        for course_id, assignments in current.assignments.items():
+            for assignment_id, assignment in assignments.items():
+                old_assignment = s["assignments"].get(course_id, {}).get(assignment_id)
+                if old_assignment is None:
+                    continue
+                if old_assignment["due_at"] == assignment["due_at"]:
+                    assignment["if_reminded"] = old_assignment.get(
+                        "if_reminded", assignment["if_reminded"]
+                    ).copy()
         return diff(s, current)
 
     events = await update_state(init)
-    if events is None:
+    reminders = collect_reminders(current)
+    if events is None and not reminders:
         logger.info(f"Canvas poll initialized: {len(current.courses)} course(s)")
         return PollResult(
             status=PollStatus.INITIALIZED,
             courses=current.courses,
         )
-    if not events:
+    if not events and not reminders:
         logger.debug("Canvas notify skipped: no changes")
         await update_state(lambda s: s.update(
             last_poll_at=datetime.now(UTC).isoformat(),
@@ -87,9 +100,19 @@ async def _poll() -> PollResult:
             courses=current.courses,
         )
 
+    events = events or []
     logger.info(f"Canvas notify: {len(events)} change(s)")
     try:
-        await send_notify(subscription["openid"], current.courses, events, config.timezone)
+        await send_notify(
+            subscription["openid"], current.courses, events, config.timezone
+        )
+        if reminders:
+            await send_reminders(
+                subscription["openid"], current, reminders, config.timezone
+            )
+            for course_id, assignment_id, stage in reminders:
+                assignment = current.assignments[course_id][assignment_id]
+                assignment["if_reminded"][stage] = True
     except Exception as e:
         logger.warning(f"Canvas notify failed: {e}")
         err = str(e)

@@ -36,7 +36,8 @@ async def fetch(config: Config) -> FullRecord:
                 },
                 points_possible=assignment.points_possible,
                 grading_type=assignment.grading_type,
-                has_file=bool(extract_assignment_files(assignment))
+                has_file=bool(extract_assignment_files(assignment)),
+                if_reminded=[assignment.due_at is None] * 4,
             )
 
     if courses_list:
