@@ -38,10 +38,8 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     if announcement is None:
         return Message("No such announcement.")
     text = MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
-    if not extract_announcement_files(announcement):
-        return Message(text)
 
-    keyboard = build_keyboard([
+    buttons = [
         build_command_entry(
             canvas_command(
                 "announcements",
@@ -50,15 +48,20 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
             label="📋Announcements list",
             enter=True,
         ),
-        build_attachment_entry(
-            AttachmentData(
-                src=AttachmentSrc.ANNOUNCEMENT,
-                course_id=str(args.course_id),
-                item_id=str(args.topic_id),
+    ]
+    if extract_announcement_files(announcement):
+        buttons.append(
+            build_attachment_entry(
+                AttachmentData(
+                    src=AttachmentSrc.ANNOUNCEMENT,
+                    course_id=str(args.course_id),
+                    item_id=str(args.topic_id),
+                ),
+                announcement.title,
             ),
-            announcement.title,
-        ),
-    ])
+        )
+    keyboard = build_keyboard(buttons)
+
     if keyboard is None:
         return Message(text)
     return text + keyboard

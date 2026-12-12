@@ -38,10 +38,8 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     config = get_canvas_config()
     assignment = await get_assignment(config, args.course_id, args.assignment_id)
     text = MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
-    if not extract_assignment_files(assignment):
-        return Message(text)
 
-    keyboard = build_keyboard([
+    buttons = [
         build_command_entry(
             canvas_command(
                 "assignments",
@@ -50,15 +48,20 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
             label="📋Assignments list",
             enter=True,
         ),
-        build_attachment_entry(
-            AttachmentData(
-                src=AttachmentSrc.ASSIGNMENT,
-                course_id=str(args.course_id),
-                item_id=str(args.assignment_id),
+    ]
+    if extract_assignment_files(assignment):
+        buttons.append(
+            build_attachment_entry(
+                AttachmentData(
+                    src=AttachmentSrc.ASSIGNMENT,
+                    course_id=str(args.course_id),
+                    item_id=str(args.assignment_id),
+                ),
+                assignment.name,
             ),
-            assignment.name,
-        ),
-    ])
+        )
+    keyboard = build_keyboard(buttons)
+
     if keyboard is None:
         return Message(text)
     return text + keyboard
