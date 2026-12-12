@@ -12,47 +12,32 @@ from nonebot_plugin_canvas_lms.core.keyboard import (
 )
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
-    AttachmentSrc,
     build_attachment_entry,
 )
+from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
-from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
+from nonebot_plugin_canvas_lms.poll.diff import Event
 from nonebot_plugin_canvas_lms.poll.render import render_event
-
-NOTIFY_TYPES = frozenset(ObjectType)
-
-GROUP_TITLES: dict[ObjectType, str] = {
-    ObjectType.COURSE: "Courses",
-    ObjectType.ASSIGNMENT: "Assignments",
-    ObjectType.ANNOUNCEMENT: "Announcements"
-}
-
-
-def _type_src_converter(type: ObjectType) -> AttachmentSrc | None:
-    if type not in AttachmentSrc:
-        return None
-    return AttachmentSrc(type)
 
 
 def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
     """获取推送里有附件的作业和公告。"""
     items: list[ButtonEntry] = []
     for e in events:
-        if e.is_removed:
+        if e.is_removed or e.item_id is None:
             continue
-        type = _type_src_converter(e.type)
-        if e.item_id is None or type is None:
+        if not OBJECT_SPECS[e.type].attachable:
             continue
         new = e.diff[1]
         if not new.get("has_file"):
             continue
         items.append(build_attachment_entry(
             AttachmentData(
-                src=type,
+                src=e.type,
                 course_id=e.course_id,
                 item_id=e.item_id,
             ),
-            new.get("name", new.get("title", "")),
+            new.get("name") or new.get("title") or "",
         ))
     return items
 
@@ -64,17 +49,16 @@ def _render_notify(
 ) -> Message | None:
     groups: dict[ObjectType, list[str]] = defaultdict(list)
     for e in events:
-        if e.type in NOTIFY_TYPES:
-            line = render_event(courses, e, tz)
-            if line:
-                groups[e.type].append(line)
+        line = render_event(courses, e, tz)
+        if line:
+            groups[e.type].append(line)
     if not groups:
         return None
     blocks = ["# Canvas updates:"]
-    for type, title in GROUP_TITLES.items():
+    for type, spec in OBJECT_SPECS.items():
         updates = groups.get(type)
         if updates:
-            blocks.append(f"## {title}")
+            blocks.append(f"## {spec.title}")
             blocks.extend(f"- {u}" for u in updates)
     text = MessageSegment.markdown("\n".join(blocks))
     keyboard = build_keyboard(_collect_attachment_items(events))

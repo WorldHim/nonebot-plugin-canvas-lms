@@ -13,13 +13,14 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
-    AttachmentSrc,
     build_attachment_entry,
 )
 from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
-    canvas_command,
+    detail_command,
+    list_command,
 )
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
 
 
@@ -38,10 +39,7 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
 
     buttons = [
         build_command_entry(
-            canvas_command(
-                "announcements",
-                args.course_id,
-            ),
+            list_command(ObjectType.ANNOUNCEMENT, args.course_id),
             label="📋Announcements list",
             enter=True,
         ),
@@ -50,7 +48,7 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
         buttons.append(
             build_attachment_entry(
                 AttachmentData(
-                    src=AttachmentSrc.ANNOUNCEMENT,
+                    src=ObjectType.ANNOUNCEMENT,
                     course_id=str(args.course_id),
                     item_id=str(args.topic_id),
                 ),
@@ -80,11 +78,7 @@ async def reply_announcements(args: Namespace, _event: Event) -> Message:
         lines.append(f"{idx}. {render_announcement(a)}")
         buttons.append(
             build_command_entry(
-                canvas_command(
-                    "announcement",
-                    args.course_id,
-                    a.id,
-                ),
+                detail_command(ObjectType.ANNOUNCEMENT, args.course_id, a.id),
                 label=str(idx),
                 enter=True,
             ),

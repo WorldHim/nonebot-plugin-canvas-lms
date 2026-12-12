@@ -1,8 +1,9 @@
 from collections.abc import Callable
 from datetime import tzinfo
 
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 from nonebot_plugin_canvas_lms.core.store import CourseRecord
-from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
+from nonebot_plugin_canvas_lms.poll.diff import Event
 from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
 from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
 from nonebot_plugin_canvas_lms.renderer.course import render_course
@@ -60,6 +61,7 @@ RENDERERS: dict[ObjectType, EventRenderer] = {
     ObjectType.ANNOUNCEMENT: _render_announcement,
 }
 
+assert set(RENDERERS) == set(ObjectType), "RENDERERS must cover every ObjectType"
 
 def render_event(courses: dict[str, CourseRecord], event: Event, tz: tzinfo) -> str:
     renderer = RENDERERS.get(event.type)

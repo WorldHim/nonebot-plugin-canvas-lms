@@ -15,13 +15,14 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
-    AttachmentSrc,
     build_attachment_entry,
 )
 from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
-    canvas_command,
+    detail_command,
+    list_command,
 )
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
 
 
@@ -38,10 +39,7 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
 
     buttons = [
         build_command_entry(
-            canvas_command(
-                "assignments",
-                args.course_id,
-            ),
+            list_command(ObjectType.ASSIGNMENT, args.course_id),
             label="📋Assignments list",
             enter=True,
         ),
@@ -50,7 +48,7 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
         buttons.append(
             build_attachment_entry(
                 AttachmentData(
-                    src=AttachmentSrc.ASSIGNMENT,
+                    src=ObjectType.ASSIGNMENT,
                     course_id=str(args.course_id),
                     item_id=str(args.assignment_id),
                 ),
@@ -87,11 +85,7 @@ async def reply_assignments(args: Namespace, _event: Event) -> Message:
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
         buttons.append(
             build_command_entry(
-                canvas_command(
-                    "assignment",
-                    args.course_id,
-                    a.id,
-                ),
+                detail_command(ObjectType.ASSIGNMENT, args.course_id, a.id),
                 label=str(idx),
                 enter=True,
             ),
@@ -120,11 +114,7 @@ async def reply_todo(_args: Namespace, _event: Event) -> Message:
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
         buttons.append(
             build_command_entry(
-                canvas_command(
-                    "assignment",
-                    a['course_id'],
-                    a['id'],
-                ),
+                detail_command(ObjectType.ASSIGNMENT, a["course_id"], a["id"]),
                 label=str(idx),
                 enter=True,
             ),

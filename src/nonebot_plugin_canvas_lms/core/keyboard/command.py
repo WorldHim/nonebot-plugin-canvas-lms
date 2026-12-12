@@ -1,7 +1,11 @@
 from nonebot import get_driver
 
-from nonebot_plugin_canvas_lms.api import ObjectType
 from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, CommandData
+from nonebot_plugin_canvas_lms.core.obj_type import (
+    ObjectType,
+    get_detail_subcommand,
+    get_list_subcommand,
+)
 
 
 def _get_command_start() -> str:
@@ -19,6 +23,16 @@ def canvas_command(subcommand: str, *args: int | str) -> CommandData:
     )
 
 
+def detail_command(type: ObjectType, course_id: int | str, item_id: int | str) -> CommandData:
+    """``/canvas assignment <course_id> <item_id>``"""
+    return canvas_command(get_detail_subcommand(type), course_id, item_id)
+
+
+def list_command(type: ObjectType, course_id: int | str) -> CommandData:
+    """``/canvas assignments <course_id>``"""
+    return canvas_command(get_list_subcommand(type), course_id)
+
+
 def build_command_entry(
     command: CommandData,
     *,
@@ -33,26 +47,4 @@ def build_command_entry(
         data=command,
         style=style,
         enter=enter,
-    )
-
-
-_SUBCOMMAND: dict[ObjectType, str] = {
-    ObjectType.ASSIGNMENT: "assignment",
-    ObjectType.ANNOUNCEMENT: "announcement",
-}
-
-
-def build_detail_entry(
-    src: ObjectType,
-    course_id: str,
-    item_id: str,
-    label: str,
-) -> ButtonEntry | None:
-    subcommand = _SUBCOMMAND.get(src)
-    if subcommand is None:
-        return None
-    return build_command_entry(
-        canvas_command(subcommand, course_id, item_id),
-        label=f"🔍{label}",
-        enter=True,
     )
