@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from enum import IntEnum
 
+from nonebot import logger
 from nonebot.adapters.qq import MessageSegment
 from nonebot.adapters.qq.models import (
     Action,
@@ -14,6 +15,7 @@ from nonebot.adapters.qq.models import (
 
 # QQ 最大 10x5
 MAX_ROWS = 5
+MAX_COLUMNS = 10
 
 
 class ActionType(IntEnum):
@@ -58,19 +60,32 @@ class ButtonEntry:
         )
 
 
+def _split_rows(items: list[ButtonEntry], columns: int) -> list[list[ButtonEntry]]:
+    return [
+        items[i:i + columns]
+        for i in range(0, len(items), columns)
+    ]
+
+
 def build_keyboard(
     items: list[ButtonEntry],
+    columns: int = 1
 ) -> MessageSegment | None:
     """从按钮列表生成按钮消息。"""
+    if len(items) > MAX_ROWS * columns:
+        logger.warning(f"Too many buttons ({len(items)}): limited to {MAX_ROWS * columns}")
+        items = items[:MAX_ROWS * columns]
+    button_rows = _split_rows(items, columns)
     rows: list[InlineKeyboardRow] = []
 
-    for idx, item in enumerate(items[:MAX_ROWS], 1):
-        button = item.build_button(idx)
-        rows.append(InlineKeyboardRow(buttons=[button]))
+    for ri, button_row in enumerate(button_rows, 1):
+        row = []
+        for ci, button in enumerate(button_row, 1):
+            row.append(button.build_button(ri * ci))
+        rows.append(InlineKeyboardRow(buttons=row))
 
     if not rows:
         return None
-
     return MessageSegment.keyboard(
         MessageKeyboard(content=InlineKeyboard(rows=rows))
     )
