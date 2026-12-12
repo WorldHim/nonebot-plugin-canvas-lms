@@ -18,7 +18,7 @@ from .assignment import (
     reply_assignments,
     reply_todo,
 )
-from .course import reply_courses
+from .course import parse_course, reply_course, reply_courses
 from .file import parse_files, reply_files
 from .notify import (
     reply_refresh,
@@ -32,10 +32,12 @@ ASSIGNMENT_DETAIL = get_detail_subcommand(ObjectType.ASSIGNMENT)
 ASSIGNMENT_LIST = get_list_subcommand(ObjectType.ASSIGNMENT)
 ANNOUNCEMENT_DETAIL = get_detail_subcommand(ObjectType.ANNOUNCEMENT)
 ANNOUNCEMENT_LIST = get_list_subcommand(ObjectType.ANNOUNCEMENT)
+COURSE_DETAIL = get_detail_subcommand(ObjectType.COURSE)
 COURSE_LIST = get_list_subcommand(ObjectType.COURSE)
 
 SUBCOMMANDS = [
     SubCommand(USER, "show the current Canvas user name and id", reply_user),
+    SubCommand(COURSE_DETAIL, "show course detail", reply_course, parse_course),
     SubCommand(COURSE_LIST, "list the courses of the current user", reply_courses),
     SubCommand(
         ANNOUNCEMENT_DETAIL,

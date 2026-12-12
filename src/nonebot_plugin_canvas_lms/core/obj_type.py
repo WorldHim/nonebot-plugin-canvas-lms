@@ -19,6 +19,7 @@ class ObjectSpec:
 OBJECT_SPECS: dict[ObjectType, ObjectSpec] = {
     ObjectType.COURSE: ObjectSpec(
         title="Courses",
+        detail_subcommand="course",
         list_subcommand="courses",
     ),
     ObjectType.ASSIGNMENT: ObjectSpec(
