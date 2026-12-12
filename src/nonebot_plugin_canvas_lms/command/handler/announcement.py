@@ -40,7 +40,7 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
 
     keyboard = build_keyboard([build_attachment_entry(
         AttachmentData(
-            src=AttachmentSrc.ASSIGNMENT,
+            src=AttachmentSrc.ANNOUNCEMENT,
             course_id=str(args.course_id),
             item_id=str(args.topic_id),
         ),
