@@ -8,19 +8,20 @@ from nonebot_plugin_canvas_lms.api.announcement import (
     get_announcement,
     list_announcements,
 )
-from nonebot_plugin_canvas_lms.api.course import list_courses
 from nonebot_plugin_canvas_lms.api.file import extract_announcement_files
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
-    AttachmentSrc,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.renderer.announcement import (
-    render_announcement,
-    render_announcements,
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    detail_command,
+    list_command,
 )
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
+from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
 
 
 def parse_announcement(parser: ArgumentParser) -> None:
@@ -35,29 +36,55 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     if announcement is None:
         return Message("No such announcement.")
     text = MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
-    if not extract_announcement_files(announcement):
-            return Message(text)
 
-    keyboard = build_keyboard([build_attachment_entry(
-        AttachmentData(
-            src=AttachmentSrc.ASSIGNMENT,
-            course_id=str(args.course_id),
-            item_id=str(args.topic_id),
+    buttons = [
+        build_command_entry(
+            list_command(ObjectType.ANNOUNCEMENT, args.course_id),
+            label="📋Announcements list",
+            enter=True,
         ),
-        announcement.title,
-    )])
+    ]
+    if extract_announcement_files(announcement):
+        buttons.append(
+            build_attachment_entry(
+                AttachmentData(
+                    src=ObjectType.ANNOUNCEMENT,
+                    course_id=str(args.course_id),
+                    item_id=str(args.topic_id),
+                ),
+                announcement.title,
+            ),
+        )
+    keyboard = build_keyboard(buttons)
+
     if keyboard is None:
         return Message(text)
     return text + keyboard
 
 
-async def reply_announcements(_args: Namespace, _event: Event) -> Message:
-    """回复当前 Canvas 用户的公告列表。"""
+def parse_announcements(parser: ArgumentParser) -> None:
+    parser.add_argument("course_id", type=int, help="the id of the course")
+
+
+async def reply_announcements(args: Namespace, _event: Event) -> Message:
+    """回复指定课程的公告列表。"""
     config = get_canvas_config()
-    courses = await list_courses(config)
-    announcements = await list_announcements(config, [c.id for c in courses])
-    return Message(MessageSegment.markdown(
-        "# Announcements\n" + "\n".join(
-            f"- {a}" for a in render_announcements(announcements)
+    announcements = await list_announcements(config, args.course_id)
+    if not announcements:
+        return Message("Nothing there.")
+    lines = ["# Announcements"]
+    buttons = []
+    for idx, a in enumerate(announcements, 1):
+        lines.append(f"{idx}. {render_announcement(a)}")
+        buttons.append(
+            build_command_entry(
+                detail_command(ObjectType.ANNOUNCEMENT, args.course_id, a.id),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard

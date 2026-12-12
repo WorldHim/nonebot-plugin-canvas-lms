@@ -12,11 +12,9 @@ from nonebot_plugin_canvas_lms.api.file import (
 )
 from nonebot_plugin_canvas_lms.core.config import Config, get_canvas_config
 from nonebot_plugin_canvas_lms.core.errors import CanvasError
-from nonebot_plugin_canvas_lms.core.keyboard import ButtonData
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
-    AttachmentSrc,
-    parse_attachment_data,
-)
+from nonebot_plugin_canvas_lms.core.keyboard import CallbackData
+from nonebot_plugin_canvas_lms.core.keyboard.attachment import parse_attachment_data
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 
 
 async def _upload_file(
@@ -116,7 +114,7 @@ async def handle_attachment_button(
     bot: QQBot,
     event: InteractionCreateEvent,
     matcher: Matcher,
-    button_data: ButtonData,
+    button_data: CallbackData,
 ) -> None:
     config = get_canvas_config()
     att_data = parse_attachment_data(button_data)
@@ -125,21 +123,24 @@ async def handle_attachment_button(
         return
     try:
         match att_data.src:
-            case AttachmentSrc.ASSIGNMENT:
+            case ObjectType.ASSIGNMENT:
                 files = await get_assignment_files(
                     config,
                     int(att_data.course_id),
                     int(att_data.item_id),
                 )
-            case AttachmentSrc.ANNOUNCEMENT:
+            case ObjectType.ANNOUNCEMENT:
                 files = await get_announcement_files(
                     config,
                     int(att_data.course_id),
                     int(att_data.item_id),
                 )
+            case _:
+                await matcher.finish()
+                return
     except CanvasError as e:
         logger.warning(f"Cannot list Canvas attachments: {e}")
-        await _fallback_markdown(bot, event, 1, text=f"Get attachments failed：{e}")
+        await _fallback_markdown(bot, event, 1, text=f"Get attachments failed: {e}")
         await matcher.finish()
         return
 

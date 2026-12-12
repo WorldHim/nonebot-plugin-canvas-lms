@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Protocol
 
 from nonebot import logger
 from nonebot.adapters.qq import MessageSegment
@@ -24,34 +25,60 @@ class ActionType(IntEnum):
     COMMAND = 2
 
 
+class ButtonPayload(Protocol):
+    @property
+    def type(self) -> ActionType: ...
+    def __str__(self) -> str: ...
+
+
 @dataclass(frozen=True, slots=True)
-class ButtonData:
+class CallbackData:
     prefix: str
-    args: list[str]
+    args: tuple[str, ...]
+
+    @property
+    def type(self) -> ActionType:
+        return ActionType.CALLBACK
 
     def __str__(self) -> str:
-        return ":".join([self.prefix] + self.args)
+        return ":".join([self.prefix, *self.args])
+
+
+@dataclass(frozen=True, slots=True)
+class CommandData:
+    prefix: str = "/"
+    name: str = "canvas"
+    subcommand: str = ""
+    args: tuple[str, ...] = ()
+
+    @property
+    def type(self) -> ActionType:
+        return ActionType.COMMAND
+
+    def __str__(self) -> str:
+        if not self.subcommand:
+            return f"{self.prefix}{self.name}"
+        return " ".join((f"{self.prefix}{self.name}", self.subcommand, *self.args))
 
 
 @dataclass(frozen=True, slots=True)
 class ButtonEntry:
     label: str
     visited_label: str
-    data: ButtonData
-    type: ActionType
+    data: ButtonPayload
     style: int = 1
     enter: bool | None = None
 
-    def build_button(self, idx: int) -> Button:
+    def build_button(self, id: str) -> Button:
         return Button(
-            id=str(idx),
+            id=id,
             render_data=RenderData(
                 label=self.label,
                 visited_label=self.visited_label,
                 style=self.style,
             ),
             action=Action(
-                type=self.type,
+                type=self.data.type,
                 permission=Permission(type=2),
                 data=str(self.data),
                 enter=self.enter,
@@ -81,7 +108,7 @@ def build_keyboard(
     for ri, button_row in enumerate(button_rows, 1):
         row = []
         for ci, button in enumerate(button_row, 1):
-            row.append(button.build_button(ri * ci))
+            row.append(button.build_button(f"{ri}-{ci}"))
         rows.append(InlineKeyboardRow(buttons=row))
 
     if not rows:
@@ -91,7 +118,7 @@ def build_keyboard(
     )
 
 
-def parse_data(data: str) -> ButtonData:
+def parse_callback_data(data: str) -> CallbackData:
     """把 ``button_data`` 转成前缀与参数。"""
     prefix, _, rest = data.partition(":")
-    return ButtonData(prefix=prefix, args=rest.split(":") if rest else [])
+    return CallbackData(prefix=prefix, args=tuple(rest.split(":")) if rest else ())

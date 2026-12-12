@@ -39,16 +39,12 @@ async def fetch(config: Config) -> FullRecord:
                 has_file=bool(extract_assignment_files(assignment)),
                 if_reminded=[assignment.due_at is None] * 4,
             )
-
-    if courses_list:
-        for announcement in await list_announcements(config, [c.id for c in courses_list]):
-            course_id = str(announcement.context_code).removeprefix("course_")
-            announcements[str(course_id)][str(announcement.id)] = AnnouncementRecord(
+        for announcement in await list_announcements(config, course.id):
+            announcements[str(course.id)][str(announcement.id)] = AnnouncementRecord(
                 title=announcement.title,
                 read_state=announcement.read_state,
                 html_url=announcement.html_url,
                 has_file=bool(extract_announcement_files(announcement))
-
             )
 
     return FullRecord(

@@ -15,13 +15,15 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
-    AttachmentSrc,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.renderer.assignment import (
-    render_assignment,
-    render_assignments,
+from nonebot_plugin_canvas_lms.core.keyboard.command import (
+    build_command_entry,
+    detail_command,
+    list_command,
 )
+from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
+from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
 
 
 def parse_assignment(parser: ArgumentParser) -> None:
@@ -34,17 +36,27 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     config = get_canvas_config()
     assignment = await get_assignment(config, args.course_id, args.assignment_id)
     text = MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
-    if not extract_assignment_files(assignment):
-        return Message(text)
 
-    keyboard = build_keyboard([build_attachment_entry(
-        AttachmentData(
-            src=AttachmentSrc.ASSIGNMENT,
-            course_id=str(args.course_id),
-            item_id=str(args.assignment_id),
+    buttons = [
+        build_command_entry(
+            list_command(ObjectType.ASSIGNMENT, args.course_id),
+            label="📋Assignments list",
+            enter=True,
         ),
-        assignment.name,
-    )])
+    ]
+    if extract_assignment_files(assignment):
+        buttons.append(
+            build_attachment_entry(
+                AttachmentData(
+                    src=ObjectType.ASSIGNMENT,
+                    course_id=str(args.course_id),
+                    item_id=str(args.assignment_id),
+                ),
+                assignment.name,
+            ),
+        )
+    keyboard = build_keyboard(buttons)
+
     if keyboard is None:
         return Message(text)
     return text + keyboard
@@ -64,16 +76,25 @@ def parse_assignments(parser: ArgumentParser) -> None:
 async def reply_assignments(args: Namespace, _event: Event) -> Message:
     """回复指定课程的作业列表。"""
     config = get_canvas_config()
-    assignments = await list_assignments(
-        config,
-        course_id=args.course_id,
-        bucket=args.bucket,
-    )
-    return Message(MessageSegment.markdown(
-        "# Assignments\n" + "\n".join(
-            f"- {a}" for a in render_assignments(assignments, config.timezone)
+    assignments = await list_assignments(config, args.course_id, bucket=args.bucket)
+    if not assignments:
+        return Message("Nothing there.")
+    lines = ["# Assignments"]
+    buttons = []
+    for idx, a in enumerate(assignments, 1):
+        lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
+        buttons.append(
+            build_command_entry(
+                detail_command(ObjectType.ASSIGNMENT, args.course_id, a.id),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard
 
 
 async def reply_todo(_args: Namespace, _event: Event) -> Message:
@@ -85,8 +106,21 @@ async def reply_todo(_args: Namespace, _event: Event) -> Message:
         for item in todo
         if isinstance(getattr(item, "assignment", None), dict)
     ]
-    return Message(MessageSegment.markdown(
-        "# Todo\n" + "\n".join(
-            f"- {a}" for a in render_assignments(assignments, config.timezone)
+    if not assignments:
+        return Message("Nothing there.")
+    lines = ["# Assignments"]
+    buttons = []
+    for idx, a in enumerate(assignments, 1):
+        lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
+        buttons.append(
+            build_command_entry(
+                detail_command(ObjectType.ASSIGNMENT, a["course_id"], a["id"]),
+                label=str(idx),
+                enter=True,
+            ),
         )
-    ))
+    text = MessageSegment.markdown("\n".join(lines))
+    keyboard = build_keyboard(buttons, columns=5)
+    if keyboard is None:
+        return Message(text)
+    return text + keyboard

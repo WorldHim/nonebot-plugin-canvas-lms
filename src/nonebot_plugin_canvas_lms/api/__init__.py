@@ -1,5 +1,3 @@
-from enum import StrEnum
-
 from nonebot_plugin_canvas_lms.api.announcement import (
     get_announcement,
     list_announcements,
@@ -26,12 +24,6 @@ from nonebot_plugin_canvas_lms.api.todo import (
 from nonebot_plugin_canvas_lms.api.user import (
     get_current_user,
 )
-
-
-class ObjectType(StrEnum):
-    COURSE = "course"
-    ASSIGNMENT = "assignment"
-    ANNOUNCEMENT = "announcement"
 
 __all__ = [
     "AssignmentBucket",
