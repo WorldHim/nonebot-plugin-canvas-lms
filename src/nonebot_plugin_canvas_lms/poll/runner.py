@@ -81,7 +81,11 @@ async def _poll() -> PollResult:
         return diff(s, current)
 
     events = await update_state(init)
-    reminders = collect_reminders(current)
+    reminders = collect_reminders(
+        current,
+        config.canvas_remind_hours,
+        config.canvas_remind_grace_days,
+    )
     if events is None and not reminders:
         logger.info(f"Canvas poll initialized: {len(current.courses)} course(s)")
         return PollResult(
