@@ -18,8 +18,8 @@ def build_attachment_entry(
     raw_label: str,
 ) -> ButtonEntry:
     return ButtonEntry(
-        label=f"📦{raw_label}",
-        visited_label=f"✅{raw_label}",
+        label=f"📦 {raw_label}",
+        visited_label=f"✅ {raw_label}",
         data=CallbackData(
             prefix=ATTACHMENT_PREFIX,
             args=(data.src, data.course_id, data.item_id),
