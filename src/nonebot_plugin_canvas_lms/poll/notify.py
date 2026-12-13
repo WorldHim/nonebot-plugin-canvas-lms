@@ -29,9 +29,18 @@ def _collect_notify_items(events: list[Event]) -> list[list[ButtonEntry]]:
     """为每份提醒事件生成详情按钮，有附件时再添加附件按钮。"""
     rows: list[list[ButtonEntry]] = []
     for e in events:
-        if e.is_removed or e.item_id is None:
+        if e.is_removed:
             continue
         new = e.diff[1]
+        if e.item_id is None:
+            if e.type is not ObjectType.COURSE:
+                continue
+            name = new.get("name") or new.get("course_code") or "Course"
+            rows.append([build_command_entry(
+                detail_command(ObjectType.COURSE, e.course_id),
+                label=f"📚 {name}",
+            )])
+            continue
         name = new.get("name") or new.get("title") or "Assignment"
         course_id = e.course_id
         item_id = e.item_id
