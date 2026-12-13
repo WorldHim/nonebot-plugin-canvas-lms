@@ -8,7 +8,8 @@ from nonebot_plugin_canvas_lms.core.obj_type import (
 )
 
 
-def _get_command_start() -> str:
+def get_command_start() -> str:
+    """获取当前生效的命令前缀。"""
     starts = get_driver().config.command_start
     if "/" in starts:
         return "/"
@@ -17,7 +18,7 @@ def _get_command_start() -> str:
 
 def canvas_command(subcommand: str, *args: int | str | None) -> CommandData:
     return CommandData(
-        prefix=_get_command_start(),
+        prefix=get_command_start(),
         subcommand=subcommand,
         args=tuple(str(a) for a in args if a is not None),
     )

@@ -13,6 +13,7 @@ class Config(BaseModel):
     canvas_access_token: SecretStr
     tz: ZoneInfo | None = None
     canvas_poll_interval_minutes: int = Field(default=5, ge=1)
+    canvas_menu_enabled: bool = True
 
     @field_validator("tz", mode="before")
     @classmethod
