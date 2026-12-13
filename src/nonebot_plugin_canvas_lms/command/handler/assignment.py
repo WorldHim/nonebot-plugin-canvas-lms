@@ -42,6 +42,10 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
             list_command(ObjectType.ASSIGNMENT, args.course_id),
             label=f"{OBJECT_SPECS[ObjectType.ASSIGNMENT].title} list",
         ),
+        build_command_entry(
+            detail_command(ObjectType.COURSE, args.course_id),
+            label="↩️ Back to course",
+        ),
     ]
     if extract_assignment_files(assignment):
         buttons.append(

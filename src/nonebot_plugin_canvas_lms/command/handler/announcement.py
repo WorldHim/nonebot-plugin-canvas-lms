@@ -42,6 +42,10 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
             label=f"{OBJECT_SPECS[ObjectType.ANNOUNCEMENT].title} list",
         ),
+        build_command_entry(
+            detail_command(ObjectType.COURSE, args.course_id),
+            label="↩️ Back to course",
+        ),
     ]
     if extract_announcement_files(announcement):
         buttons.append(
