@@ -12,7 +12,7 @@ from nonebot_plugin_canvas_lms.api.assignment import (
 from nonebot_plugin_canvas_lms.api.file import extract_assignment_files
 from nonebot_plugin_canvas_lms.api.todo import list_todo
 from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
+from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
     build_attachment_entry,
@@ -41,7 +41,6 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
             label=f"{OBJECT_SPECS[ObjectType.ASSIGNMENT].title} list",
-            enter=True,
         ),
     ]
     if extract_assignment_files(assignment):
@@ -80,16 +79,21 @@ async def reply_assignments(args: Namespace, _event: Event) -> Message:
     if not assignments:
         return Message("Nothing there.")
     lines = [f"# {OBJECT_SPECS[ObjectType.ASSIGNMENT].title}"]
-    buttons = []
+    buttons: list[ButtonEntry] = []
     for idx, a in enumerate(assignments, 1):
         lines.append(f"{idx}. {render_assignment(a, config.timezone)}")
         buttons.append(
             build_command_entry(
                 detail_command(ObjectType.ASSIGNMENT, args.course_id, a.id),
                 label=str(idx),
-                enter=True,
             ),
         )
+    buttons.append(
+        build_command_entry(
+            detail_command(ObjectType.COURSE, args.course_id),
+            label="↩️ Back to course",
+        ),
+    )
     text = MessageSegment.markdown("\n".join(lines))
     keyboard = build_keyboard(buttons, columns=5)
     if keyboard is None:
@@ -116,7 +120,6 @@ async def reply_todo(_args: Namespace, _event: Event) -> Message:
             build_command_entry(
                 detail_command(ObjectType.ASSIGNMENT, a["course_id"], a["id"]),
                 label=str(idx),
-                enter=True,
             ),
         )
     text = MessageSegment.markdown("\n".join(lines))

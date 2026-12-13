@@ -38,7 +38,6 @@ def _collect_notify_items(events: list[Event]) -> list[list[ButtonEntry]]:
         row = [build_command_entry(
             detail_command(e.type, course_id, item_id),
             label=f"📄 {name}",
-            enter=True,
         )]
         if OBJECT_SPECS[e.type].attachable and new.get("has_file"):
             row.append(build_attachment_entry(
@@ -65,7 +64,6 @@ def _collect_reminder_items(
         row = [build_command_entry(
             detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
             label=f"📄 {name}",
-            enter=True,
         )]
         if assignment.get("has_file"):
             row.append(build_attachment_entry(

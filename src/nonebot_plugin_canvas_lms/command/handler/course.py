@@ -29,17 +29,14 @@ async def reply_course(args: Namespace, _event: Event):
         build_command_entry(
             list_command(ObjectType.COURSE),
             label="📚 Courses list",
-            enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ASSIGNMENT, args.course_id),
             label="📝 Assignments list",
-            enter=True,
         ),
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
             label="📢 Announcements list",
-            enter=True,
         ),
     ]
     keyboard = build_keyboard(buttons)
@@ -63,7 +60,6 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
                     course_id=c.id,
                 ),
                 label=str(idx),
-                enter=True,
             )
         )
     text = MessageSegment.markdown("\n".join(lines))

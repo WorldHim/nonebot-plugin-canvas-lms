@@ -41,7 +41,6 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
             label=f"{OBJECT_SPECS[ObjectType.ANNOUNCEMENT].title} list",
-            enter=True,
         ),
     ]
     if extract_announcement_files(announcement):
@@ -80,9 +79,14 @@ async def reply_announcements(args: Namespace, _event: Event) -> Message:
             build_command_entry(
                 detail_command(ObjectType.ANNOUNCEMENT, args.course_id, a.id),
                 label=str(idx),
-                enter=True,
             ),
         )
+    buttons.append(
+        build_command_entry(
+            detail_command(ObjectType.COURSE, args.course_id),
+            label="↩️ Back to course",
+        ),
+    )
     text = MessageSegment.markdown("\n".join(lines))
     keyboard = build_keyboard(buttons, columns=5)
     if keyboard is None:

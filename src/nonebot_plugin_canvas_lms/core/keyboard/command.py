@@ -36,7 +36,7 @@ def build_command_entry(
     *,
     label: str,
     visited_label: str | None = None,
-    enter: bool = False,
+    enter: bool = True,
     style: int = 1,
 ) -> ButtonEntry:
     return ButtonEntry(
