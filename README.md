@@ -14,6 +14,8 @@
 
 _Query Canvas courses, assignments, announcements, and files from QQ, and push updates and deadline reminders_
 
+</div>
+
 ## Usage
 
 | Command | Description |
