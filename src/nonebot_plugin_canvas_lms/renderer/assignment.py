@@ -9,7 +9,9 @@ from nonebot_plugin_canvas_lms.core.utils import get_field
 from nonebot_plugin_canvas_lms.renderer.html2md import html_to_markdown, truncate_bytes
 
 
-def _assignment_grade(grade: str | None, points_possible: float | None, grading_type: str | None) -> str:
+def _assignment_grade(
+    grade: str | None, points_possible: float | None, grading_type: str | None
+) -> str:
     """格式化作业成绩信息。为 ``grading_type == points`` 显示总分。
 
     :param grade: Canvas 格式化的成绩。
@@ -24,7 +26,9 @@ def _assignment_grade(grade: str | None, points_possible: float | None, grading_
     return f"graded {grade}"
 
 
-def _assignment_extra_info(assignment: Assignment | AssignmentRecord | dict, tz: tzinfo) -> str:
+def _assignment_extra_info(
+    assignment: Assignment | AssignmentRecord | dict, tz: tzinfo
+) -> str:
     """渲染作业附加信息（截止时间/完成时间/成绩）。
 
     :param assignment: 作业信息。
@@ -68,8 +72,7 @@ def render_assignment(
 
 
 def render_assignments(
-    assignments: Sequence[Assignment | AssignmentRecord | dict],
-    tz: tzinfo
+    assignments: Sequence[Assignment | AssignmentRecord | dict], tz: tzinfo
 ) -> list[str]:
     """渲染作业列表。
 

@@ -50,7 +50,6 @@ class FullRecord:
         }
 
 
-
 def _state_path() -> Path:
     return get_plugin_data_file("state.json")
 
@@ -70,7 +69,7 @@ def default_state() -> dict[str, Any]:
 
 def load_state() -> dict[str, Any]:
     """加载状态。
-    
+
     :returns: 状态数据。
     """
     path = _state_path()
@@ -87,25 +86,18 @@ def load_state() -> dict[str, Any]:
 
 def save_state(state: dict[str, Any]) -> None:
     """存储状态。
-    
+
     :param state: 状态数据。
     """
     path = _state_path()
     tmp = path.parent / f"{path.name}.tmp"
-    tmp.write_text(
-        json.dumps(
-            state,
-            ensure_ascii=False,
-            indent=2
-        ),
-        encoding="utf-8"
-    )
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, path)
 
 
 async def update_state[T](action: Callable[[dict[str, Any]], T]) -> T:
     """更新状态。
-    
+
     :param action: 更新函数。
     :returns: ``action`` 的返回值。
     """

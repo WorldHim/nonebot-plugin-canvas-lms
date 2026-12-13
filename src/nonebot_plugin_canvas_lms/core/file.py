@@ -8,7 +8,7 @@ from typing import Any
 
 def format_filename(name: str) -> str:
     """将可能含有非法字符的原始文件名格式化成合法文件名。
-    
+
     :param name: 原始文件名。
     :returns: 格式化结果。
     """
@@ -54,8 +54,8 @@ def build_file_tree(folders: Iterable[Any], files: Iterable[Any]) -> list[TreeNo
 
     for f in folders:
         nodes[f.id] = TreeNode(
-            id = f.id,
-            name = f.name,
+            id=f.id,
+            name=f.name,
             parent_id=f.parent_folder_id,
             is_dir=True,
         )
@@ -66,7 +66,7 @@ def build_file_tree(folders: Iterable[Any], files: Iterable[Any]) -> list[TreeNo
             roots.append(nodes[f.id])
         else:
             nodes[parent_id].children.append(nodes[f.id])
-            nodes[f.id].parent=nodes[parent_id]
+            nodes[f.id].parent = nodes[parent_id]
 
     for f in files:
         node = TreeNode(
@@ -81,5 +81,5 @@ def build_file_tree(folders: Iterable[Any], files: Iterable[Any]) -> list[TreeNo
             roots.append(node)
         else:
             nodes[pid].children.append(node)
-            node.parent=nodes[pid]
+            node.parent = nodes[pid]
     return roots

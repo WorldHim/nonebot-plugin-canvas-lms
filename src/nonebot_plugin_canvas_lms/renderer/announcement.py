@@ -17,17 +17,20 @@ def render_announcement(
     :param detailed: 是否显示正文内容。
     :returns: 渲染后的公告。
     """
-    title = get_field(a, 'title')
-    html_url = get_field(a, 'html_url')
+    title = get_field(a, "title")
+    html_url = get_field(a, "html_url")
     text = f"[{title}]({html_url})"
-    if get_field(a, 'read_state') != 'read':
-        text = '🔔' + text
+    if get_field(a, "read_state") != "read":
+        text = "🔔" + text
     if not detailed:
         return text
     detail = truncate_bytes(html_to_markdown(get_field(a, "message")))
     return f"{text}\n\n{detail}" if detail else text
 
-def render_announcements(announcements: Sequence[DiscussionTopic | AnnouncementRecord]) -> list[str]:
+
+def render_announcements(
+    announcements: Sequence[DiscussionTopic | AnnouncementRecord],
+) -> list[str]:
     """渲染公告列表。
 
     :param announcements: 公告列表。

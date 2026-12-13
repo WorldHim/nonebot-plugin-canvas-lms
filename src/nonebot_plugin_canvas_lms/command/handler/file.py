@@ -24,12 +24,14 @@ async def reply_files(args: Namespace, _event: Event) -> Message:
     config = get_canvas_config()
     roots = await get_course_files(config, args.course_id)
     text = MessageSegment.markdown("# 📁 Files\n" + render_file_tree(roots))
-    keyboard = build_keyboard([
-        build_command_entry(
-            detail_command(ObjectType.COURSE, args.course_id),
-            label="↩️ Back to course",
-        ),
-    ])
+    keyboard = build_keyboard(
+        [
+            build_command_entry(
+                detail_command(ObjectType.COURSE, args.course_id),
+                label="↩️ Back to course",
+            ),
+        ]
+    )
     if keyboard is None:
         return Message(text)
     return text + keyboard

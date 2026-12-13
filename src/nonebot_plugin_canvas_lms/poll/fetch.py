@@ -14,12 +14,15 @@ from nonebot_plugin_canvas_lms.poll.reminder import REMIND_HOURS
 async def fetch(config: Config) -> FullRecord:
     courses_list = list(await list_courses(config))
 
-    courses = {str(c.id): CourseRecord(
-        name=c.name,
-        course_code=c.course_code,
-        html_url=c.html_url,
-        id=c.id,
-    ) for c in courses_list}
+    courses = {
+        str(c.id): CourseRecord(
+            name=c.name,
+            course_code=c.course_code,
+            html_url=c.html_url,
+            id=c.id,
+        )
+        for c in courses_list
+    }
     assignments = defaultdict(dict)
     announcements = defaultdict(dict)
 
@@ -45,7 +48,7 @@ async def fetch(config: Config) -> FullRecord:
                 title=announcement.title,
                 read_state=announcement.read_state,
                 html_url=announcement.html_url,
-                has_file=bool(extract_announcement_files(announcement))
+                has_file=bool(extract_announcement_files(announcement)),
             )
 
     return FullRecord(

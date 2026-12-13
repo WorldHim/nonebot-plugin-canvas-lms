@@ -29,8 +29,8 @@ class FileInfo:
 
 def _clean_html_text(text: str) -> str:
     """去掉 HTML 标签，只留下纯文字作为文件名。
-    
-    :param text: 
+
+    :param text:
     """
     plain = re.sub(r"<[^>]+>", "", html.unescape(text))
     return plain.strip()
@@ -54,12 +54,14 @@ def _extract_item_files(
             continue
         file_id = item.get("id", -1)
         seen_ids.add(file_id)
-        files.append(FileInfo(
-            file_id=file_id,
-            name=item.get("display_name") or item.get("filename") or "附件",
-            url=item.get("url") or "",
-            size=item.get("size"),
-        ))
+        files.append(
+            FileInfo(
+                file_id=file_id,
+                name=item.get("display_name") or item.get("filename") or "附件",
+                url=item.get("url") or "",
+                size=item.get("size"),
+            )
+        )
 
     body = getattr(obj, html_field, None) or ""
     for url, id_str, link_text in _HTML_FILE_REGEX.findall(body):
@@ -72,12 +74,14 @@ def _extract_item_files(
         if not name or name.lower() == "link":
             name = f"file_{file_id}"
 
-        files.append(FileInfo(
-            file_id=file_id,
-            name=name,
-            url=html.unescape(url),
-            size=None,
-        ))
+        files.append(
+            FileInfo(
+                file_id=file_id,
+                name=name,
+                url=html.unescape(url),
+                size=None,
+            )
+        )
 
     return files
 
@@ -151,8 +155,12 @@ async def get_course_files(
     :returns: 文件树，根目录节点列表。
     """
     canvas = get_canvas(config)
-    folders = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id).get_folders())
-    files = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id).get_files())
+    folders = await run_canvas_call(
+        canvas, lambda canvas: canvas.get_course(course_id).get_folders()
+    )
+    files = await run_canvas_call(
+        canvas, lambda canvas: canvas.get_course(course_id).get_files()
+    )
     return build_file_tree(folders, files)
 
 

@@ -11,7 +11,9 @@ from nonebot_plugin_canvas_lms.interactions.handler.attachment import (
     handle_attachment_button,
 )
 
-ButtonHandler = Callable[[QQBot, InteractionCreateEvent, Matcher, CallbackData], Awaitable[None]]
+ButtonHandler = Callable[
+    [QQBot, InteractionCreateEvent, Matcher, CallbackData], Awaitable[None]
+]
 _BUTTON_HANDLERS: dict[str, ButtonHandler] = {
     ATTACHMENT_PREFIX: handle_attachment_button,
 }

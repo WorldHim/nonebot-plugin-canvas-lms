@@ -90,10 +90,12 @@ async def _poll() -> PollResult:
         )
     if not events and not reminders:
         logger.debug("Canvas notify skipped: no changes")
-        await update_state(lambda s: s.update(
-            last_poll_at=datetime.now(UTC).isoformat(),
-            last_error=None,
-        ))
+        await update_state(
+            lambda s: s.update(
+                last_poll_at=datetime.now(UTC).isoformat(),
+                last_error=None,
+            )
+        )
         return PollResult(
             status=PollStatus.UNCHANGED,
             events=events,
@@ -113,7 +115,7 @@ async def _poll() -> PollResult:
             for course_id, assignment_id, stage in reminders:
                 assignment = current.assignments[course_id][assignment_id]
                 assignment["if_reminded"][stage] = True
-    except Exception as e:
+    except (CanvasConfigError, CanvasError) as e:
         logger.warning(f"Canvas notify failed: {e}")
         err = str(e)
         await update_state(lambda s: s.update(last_error=err))

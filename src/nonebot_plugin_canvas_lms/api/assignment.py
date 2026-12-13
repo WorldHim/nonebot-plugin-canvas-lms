@@ -52,8 +52,10 @@ async def list_assignments(
     course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
     return await run_canvas_call(
         canvas,
-        lambda _canvas: list(course.get_assignments(
-            include=["submission"],
-            **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
-        )),
+        lambda _canvas: list(
+            course.get_assignments(
+                include=["submission"],
+                **({"bucket": bucket} if bucket is not AssignmentBucket.ALL else {}),
+            )
+        ),
     )

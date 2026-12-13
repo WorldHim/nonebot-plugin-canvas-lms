@@ -17,7 +17,7 @@ async def get_course(config: Config, id: int) -> Course:
         lambda canvas: canvas.get_course(
             id,
             include=["html_url", "term", "teachers"],
-        )
+        ),
     )
 
 
@@ -28,4 +28,9 @@ async def list_courses(config: Config) -> list[Course]:
     :returns: 课程列表。
     """
     canvas = get_canvas(config)
-    return await run_canvas_call(canvas, lambda canvas: list(canvas.get_courses(include=["html_url"], enrollment_state="active")))
+    return await run_canvas_call(
+        canvas,
+        lambda canvas: list(
+            canvas.get_courses(include=["html_url"], enrollment_state="active")
+        ),
+    )

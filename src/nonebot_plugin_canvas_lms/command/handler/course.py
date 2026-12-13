@@ -50,6 +50,7 @@ async def reply_course(args: Namespace, _event: Event):
         return Message(text)
     return text + keyboard
 
+
 async def reply_courses(_args: Namespace, _event: Event) -> Message:
     """回复当前 Canvas 用户的课程列表。"""
     config = get_canvas_config()

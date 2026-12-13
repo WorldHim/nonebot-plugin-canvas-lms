@@ -35,7 +35,9 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
     announcement = await get_announcement(config, args.course_id, args.topic_id)
     if announcement is None:
         return Message("No such announcement.")
-    text = MessageSegment.markdown(f"## {render_announcement(announcement, detailed=True)}")
+    text = MessageSegment.markdown(
+        f"## {render_announcement(announcement, detailed=True)}"
+    )
 
     buttons = [
         build_command_entry(

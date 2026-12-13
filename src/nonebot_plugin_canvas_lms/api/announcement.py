@@ -4,7 +4,9 @@ from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
 from nonebot_plugin_canvas_lms.core.config import Config
 
 
-async def get_announcement(config: Config, course_id: int, topic_id: int) -> DiscussionTopic | None:
+async def get_announcement(
+    config: Config, course_id: int, topic_id: int
+) -> DiscussionTopic | None:
     """获取指定公告。若不存在或不为公告则返回 ``None``。
 
     :param config: 配置项。
@@ -32,4 +34,7 @@ async def list_announcements(config: Config, course_id: int) -> list[DiscussionT
     """
     canvas = get_canvas(config)
     course = await run_canvas_call(canvas, lambda canvas: canvas.get_course(course_id))
-    return await run_canvas_call(canvas, lambda _canvas: list(course.get_discussion_topics(only_announcements=True)))
+    return await run_canvas_call(
+        canvas,
+        lambda _canvas: list(course.get_discussion_topics(only_announcements=True)),
+    )

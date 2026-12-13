@@ -39,5 +39,5 @@ __all__ = [
     "list_announcements",
     "list_assignments",
     "list_courses",
-    "list_todo"
+    "list_todo",
 ]

@@ -36,7 +36,9 @@ async def reply_assignment(args: Namespace, _event: Event) -> Message:
     """回复指定作业的详细信息。"""
     config = get_canvas_config()
     assignment = await get_assignment(config, args.course_id, args.assignment_id)
-    text = MessageSegment.markdown(f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}")
+    text = MessageSegment.markdown(
+        f"## {render_assignment(assignment, detailed=True, tz=config.timezone)}"
+    )
 
     buttons = [
         build_command_entry(

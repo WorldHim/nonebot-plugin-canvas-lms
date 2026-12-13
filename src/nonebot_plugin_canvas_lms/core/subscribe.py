@@ -17,7 +17,7 @@ def _subscription_path() -> Path:
 
 def load_subscription() -> Subscription | None:
     """加载订阅。
-    
+
     :returns: 订阅信息。
     """
     path = _subscription_path()

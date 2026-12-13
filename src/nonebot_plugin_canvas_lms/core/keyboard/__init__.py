@@ -88,10 +88,7 @@ class ButtonEntry:
 
 
 def _split_rows(items: list[ButtonEntry], columns: int) -> list[list[ButtonEntry]]:
-    return [
-        items[i:i + columns]
-        for i in range(0, len(items), columns)
-    ]
+    return [items[i : i + columns] for i in range(0, len(items), columns)]
 
 
 def build_keyboard_rows(rows: list[list[ButtonEntry]]) -> MessageSegment | None:
@@ -106,8 +103,7 @@ def build_keyboard_rows(rows: list[list[ButtonEntry]]) -> MessageSegment | None:
             continue
         if len(row) > MAX_COLUMNS:
             logger.warning(
-                f"Too many buttons in row {ri} ({len(row)}): "
-                f"limited to {MAX_COLUMNS}"
+                f"Too many buttons in row {ri} ({len(row)}): limited to {MAX_COLUMNS}"
             )
             row = row[:MAX_COLUMNS]
         line: list[Button] = []
@@ -116,19 +112,16 @@ def build_keyboard_rows(rows: list[list[ButtonEntry]]) -> MessageSegment | None:
         lines.append(InlineKeyboardRow(buttons=line))
     if not lines:
         return None
-    return MessageSegment.keyboard(
-        MessageKeyboard(content=InlineKeyboard(rows=lines))
-    )
+    return MessageSegment.keyboard(MessageKeyboard(content=InlineKeyboard(rows=lines)))
 
 
-def build_keyboard(
-    items: list[ButtonEntry],
-    columns: int = 1
-) -> MessageSegment | None:
+def build_keyboard(items: list[ButtonEntry], columns: int = 1) -> MessageSegment | None:
     """从按钮列表生成按钮消息，按 ``columns`` 均分到各行。"""
     if len(items) > MAX_ROWS * columns:
-        logger.warning(f"Too many buttons ({len(items)}): limited to {MAX_ROWS * columns}")
-        items = items[:MAX_ROWS * columns]
+        logger.warning(
+            f"Too many buttons ({len(items)}): limited to {MAX_ROWS * columns}"
+        )
+        items = items[: MAX_ROWS * columns]
     return build_keyboard_rows(_split_rows(items, columns))
 
 

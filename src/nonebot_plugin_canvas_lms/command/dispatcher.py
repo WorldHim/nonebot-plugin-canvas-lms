@@ -24,8 +24,7 @@ async def _(
     handler = HANDLERS.get(args.subcommand)
     if handler is None:
         await canvas_cmd.finish(
-            f"Unknown subcommand: {args.subcommand}\n"
-            f"Available: {', '.join(HANDLERS)}"
+            f"Unknown subcommand: {args.subcommand}\nAvailable: {', '.join(HANDLERS)}"
         )
     try:
         message = await handler(args, event)

@@ -31,7 +31,9 @@ def _course_label(courses: dict[str, CourseRecord], course_id: str):
     return f"**{code}** **{name}**: "
 
 
-def _render_assignment(courses: dict[str, CourseRecord], event: Event, tz: tzinfo) -> str:
+def _render_assignment(
+    courses: dict[str, CourseRecord], event: Event, tz: tzinfo
+) -> str:
     course_label = _course_label(courses, event.course_id)
     old, new = event.diff
     rendered_old = render_assignment(old, tz)
@@ -43,7 +45,9 @@ def _render_assignment(courses: dict[str, CourseRecord], event: Event, tz: tzinf
     return f"{course_label}{rendered_new} ← ~~{rendered_old}~~"
 
 
-def _render_announcement(courses: dict[str, CourseRecord], event: Event, _tz: tzinfo) -> str:
+def _render_announcement(
+    courses: dict[str, CourseRecord], event: Event, _tz: tzinfo
+) -> str:
     course_label = _course_label(courses, event.course_id)
     old, new = event.diff
     rendered_old = render_announcement(old)
@@ -75,6 +79,7 @@ RENDERERS: dict[ObjectType, EventRenderer] = {
 }
 
 assert set(RENDERERS) == set(ObjectType), "RENDERERS must cover every ObjectType"
+
 
 def render_event(courses: dict[str, CourseRecord], event: Event, tz: tzinfo) -> str:
     renderer = RENDERERS.get(event.type)

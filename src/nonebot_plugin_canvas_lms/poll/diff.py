@@ -4,10 +4,12 @@ from typing import Any
 from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
 from nonebot_plugin_canvas_lms.core.store import FullRecord
 
-IGNORE_ITEM: frozenset = frozenset([
-    "read_state",
-    "if_reminded",
-])
+IGNORE_ITEM: frozenset = frozenset(
+    [
+        "read_state",
+        "if_reminded",
+    ]
+)
 
 
 @dataclass(slots=True)
@@ -19,6 +21,7 @@ class Event:
     :param type: 变化类型。
     :param diff: 变化对比。
     """
+
     course_id: str
     item_id: str | None
     type: ObjectType
@@ -56,12 +59,14 @@ def _diff_items(
             last_item = last_items.get(item_id)
             current_item = current_items.get(item_id)
             if _compare(last_item, ignore) != _compare(current_item, ignore):
-                events.append(Event(
-                    course_id=course_id,
-                    item_id=item_id,
-                    type=type,
-                    diff=(last_item, current_item)
-                ))
+                events.append(
+                    Event(
+                        course_id=course_id,
+                        item_id=item_id,
+                        type=type,
+                        diff=(last_item, current_item),
+                    )
+                )
     return events
 
 
@@ -74,12 +79,14 @@ def diff(last: dict[str, Any], current: FullRecord) -> list[Event]:
         last_course = last_courses.get(course_id)
         current_course = current_courses.get(course_id)
         if last_course != current_course:
-            events.append(Event(
-                course_id=course_id,
-                item_id=None,
-                type=ObjectType.COURSE,
-                diff=(last_course, current_course)
-            ))
+            events.append(
+                Event(
+                    course_id=course_id,
+                    item_id=None,
+                    type=ObjectType.COURSE,
+                    diff=(last_course, current_course),
+                )
+            )
 
     events += _diff_items(
         last.get("assignments", {}),
@@ -94,6 +101,7 @@ def diff(last: dict[str, Any], current: FullRecord) -> list[Event]:
     )
 
     return [
-        e for e in events
+        e
+        for e in events
         if e.course_id in current_courses or e.type is ObjectType.COURSE
     ]

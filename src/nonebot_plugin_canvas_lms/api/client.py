@@ -24,7 +24,7 @@ _canvas: Canvas | None = None
 
 def get_canvas(config: Config) -> Canvas:
     """获取与缓存 Canvas 客户端。
-    
+
     :param config: 配置项。
     :returns: ``Canvas`` 实例。
     """
@@ -37,9 +37,9 @@ def get_canvas(config: Config) -> Canvas:
 
 
 async def run_canvas_call[T](
-        canvas: Canvas,
-        call: Callable[[Canvas], T],
-        timeout: float = REQUEST_TIMEOUT,
+    canvas: Canvas,
+    call: Callable[[Canvas], T],
+    timeout: float = REQUEST_TIMEOUT,
 ) -> T:
     """在后台线程执行 Canvas 调用，并统一转换 canvasapi 异常。
 

@@ -36,27 +36,35 @@ def _collect_notify_items(events: list[Event]) -> list[list[ButtonEntry]]:
             if e.type is not ObjectType.COURSE:
                 continue
             name = new.get("name") or new.get("course_code") or "Course"
-            rows.append([build_command_entry(
-                detail_command(ObjectType.COURSE, e.course_id),
-                label=f"📚 {name}",
-            )])
+            rows.append(
+                [
+                    build_command_entry(
+                        detail_command(ObjectType.COURSE, e.course_id),
+                        label=f"📚 {name}",
+                    )
+                ]
+            )
             continue
         name = new.get("name") or new.get("title") or "Assignment"
         course_id = e.course_id
         item_id = e.item_id
-        row = [build_command_entry(
-            detail_command(e.type, course_id, item_id),
-            label=f"📄 {name}",
-        )]
+        row = [
+            build_command_entry(
+                detail_command(e.type, course_id, item_id),
+                label=f"📄 {name}",
+            )
+        ]
         if OBJECT_SPECS[e.type].attachable and new.get("has_file"):
-            row.append(build_attachment_entry(
-                AttachmentData(
-                    src=e.type,
-                    course_id=e.course_id,
-                    item_id=e.item_id,
-                ),
-                raw_label=name,
-            ))
+            row.append(
+                build_attachment_entry(
+                    AttachmentData(
+                        src=e.type,
+                        course_id=e.course_id,
+                        item_id=e.item_id,
+                    ),
+                    raw_label=name,
+                )
+            )
         rows.append(row)
     return rows
 
@@ -70,19 +78,23 @@ def _collect_reminder_items(
     for course_id, assignment_id, _stage in reminders:
         assignment = current.assignments[course_id][assignment_id]
         name = assignment.get("name") or "Assignment"
-        row = [build_command_entry(
-            detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
-            label=f"📄 {name}",
-        )]
+        row = [
+            build_command_entry(
+                detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
+                label=f"📄 {name}",
+            )
+        ]
         if assignment.get("has_file"):
-            row.append(build_attachment_entry(
-                AttachmentData(
-                    src=ObjectType.ASSIGNMENT,
-                    course_id=course_id,
-                    item_id=assignment_id,
-                ),
-                raw_label=name,
-            ))
+            row.append(
+                build_attachment_entry(
+                    AttachmentData(
+                        src=ObjectType.ASSIGNMENT,
+                        course_id=course_id,
+                        item_id=assignment_id,
+                    ),
+                    raw_label=name,
+                )
+            )
         rows.append(row)
     return rows
 
@@ -152,7 +164,7 @@ async def send_notify(
     if bot is None:
         raise CanvasUnavailableError("No QQ bot connected")
     for start in range(0, len(events), MAX_ROWS):
-        batch = events[start:start + MAX_ROWS]
+        batch = events[start : start + MAX_ROWS]
         text = _render_notify(courses, batch, tz)
         if text is not None:
             await bot.send_to_c2c(openid, text)
@@ -172,7 +184,7 @@ async def send_reminders(
         raise CanvasUnavailableError("No QQ bot connected")
     # 每份作业最多两个按钮，按双列键盘的行数分批，避免按钮被截断。
     for start in range(0, len(reminders), MAX_ROWS):
-        batch = reminders[start:start + MAX_ROWS]
+        batch = reminders[start : start + MAX_ROWS]
         text = _render_reminders(current, batch, tz)
         if text is not None:
             await bot.send_to_c2c(openid, text)

@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from nonebot import get_driver, logger
-from nonebot.adapters import Bot as BaseBot  # noqa: TC002 - NoneBot resolves hook annotations at runtime
+from nonebot.adapters import Bot as BaseBot
 from nonebot.adapters.qq import Bot
 from nonebot.adapters.qq.exception import ActionFailed, NetworkError
 from nonebot.plugin import get_plugin_config

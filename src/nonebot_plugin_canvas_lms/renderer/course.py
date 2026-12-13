@@ -18,11 +18,13 @@ def render_course(
     term = get_field(c, "term")
     teachers = get_field(c, "teachers")
     title = f"[{name}]({html_url})"
-    body = "\n".join([
-        f"Course code: {course_code}",
-        f"Term: {term.get("name")}",
-        f"Teachers: {", ".join(t.get("display_name") for t in teachers)}",
-    ])
+    body = "\n".join(
+        [
+            f"Course code: {course_code}",
+            f"Term: {term.get('name')}",
+            f"Teachers: {', '.join(t.get('display_name') for t in teachers)}",
+        ]
+    )
     return f"{title}\n\n{body}"
 
 
