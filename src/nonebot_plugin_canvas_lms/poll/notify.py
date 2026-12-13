@@ -25,25 +25,30 @@ from nonebot_plugin_canvas_lms.poll.diff import Event
 from nonebot_plugin_canvas_lms.poll.render import render_event, render_time_reminder
 
 
-def _collect_attachment_items(events: list[Event]) -> list[ButtonEntry]:
-    """获取推送里有附件的作业和公告。"""
+def _collect_notify_items(events: list[Event]) -> list[ButtonEntry]:
+    """为每份提醒事件生成详情按钮，有附件时再添加附件按钮。"""
     items: list[ButtonEntry] = []
     for e in events:
         if e.is_removed or e.item_id is None:
             continue
-        if not OBJECT_SPECS[e.type].attachable:
-            continue
         new = e.diff[1]
-        if not new.get("has_file"):
-            continue
-        items.append(build_attachment_entry(
-            AttachmentData(
-                src=e.type,
-                course_id=e.course_id,
-                item_id=e.item_id,
-            ),
-            new.get("name") or new.get("title") or "",
+        name = new.get("name") or new.get("title") or "Assignment"
+        course_id = e.course_id
+        item_id = e.item_id
+        items.append(build_command_entry(
+            detail_command(e.type, course_id, item_id),
+            label=f"📄 {name}",
+            enter=True,
         ))
+        if OBJECT_SPECS[e.type].attachable and new.get("has_file"):
+            items.append(build_attachment_entry(
+                AttachmentData(
+                    src=e.type,
+                    course_id=e.course_id,
+                    item_id=e.item_id,
+                ),
+                raw_label=name,
+            ))
     return items
 
 
@@ -51,14 +56,14 @@ def _collect_reminder_items(
     current: FullRecord,
     reminders: list[tuple[str, str, int]],
 ) -> list[ButtonEntry]:
-    """为每份作业生成正文按钮，有附件时再添加附件按钮。"""
+    """为每份作业生成详情按钮，有附件时再添加附件按钮。"""
     items: list[ButtonEntry] = []
     for course_id, assignment_id, _stage in reminders:
         assignment = current.assignments[course_id][assignment_id]
         name = assignment.get("name") or "Assignment"
         items.append(build_command_entry(
             detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
-            label=f"📄{name}",
+            label=f"📄 {name}",
             enter=True,
         ))
         if not assignment.get("has_file"):
@@ -69,7 +74,7 @@ def _collect_reminder_items(
                 course_id=course_id,
                 item_id=assignment_id,
             ),
-            name,
+            raw_label=name,
         ))
     return items
 
@@ -93,7 +98,7 @@ def _render_notify(
             blocks.append(f"## {spec.title}")
             blocks.extend(f"- {u}" for u in updates)
     text = MessageSegment.markdown("\n".join(blocks))
-    keyboard = build_keyboard(_collect_attachment_items(events))
+    keyboard = build_keyboard(_collect_notify_items(events), columns=2)
     if keyboard is None:
         return Message(text)
     return text + keyboard
@@ -133,13 +138,16 @@ async def send_notify(
     :param tz: 展示时间的时区。
     :raise ActionFailed: 没有可用的 QQ Bot。
     """
-    text = _render_notify(courses, events, tz)
-    if text is None:
+    if not events:
         return
     bot = next((b for b in get_bots().values() if isinstance(b, QQBot)), None)
     if bot is None:
         raise CanvasUnavailableError("No QQ bot connected")
-    await bot.send_to_c2c(openid, text)
+    for start in range(0, len(events), MAX_ROWS):
+        batch = events[start:start + MAX_ROWS]
+        text = _render_notify(courses, batch, tz)
+        if text is not None:
+            await bot.send_to_c2c(openid, text)
 
 
 async def send_reminders(
