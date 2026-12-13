@@ -11,12 +11,15 @@ from nonebot_plugin_canvas_lms.core.errors import CanvasConfigError
 DEFAULT_REMIND_HOURS = [24, 12, 6, 3, 0]
 DEFAULT_REMIND_GRACE_DAYS = 90
 
+
 class Config(BaseModel):
     canvas_base_url: HttpUrl
     canvas_access_token: SecretStr
     tz: ZoneInfo | None = None
     canvas_poll_interval_minutes: int = Field(default=5, ge=1)
-    canvas_remind_hours: list[int] = Field(default_factory=lambda: DEFAULT_REMIND_HOURS.copy())
+    canvas_remind_hours: list[int] = Field(
+        default_factory=lambda: DEFAULT_REMIND_HOURS.copy()
+    )
     canvas_remind_grace_days: int = Field(default=DEFAULT_REMIND_GRACE_DAYS, ge=0)
     canvas_menu_enabled: bool = True
 

@@ -40,7 +40,8 @@ async def fetch(config: Config) -> FullRecord:
                 points_possible=assignment.points_possible,
                 grading_type=assignment.grading_type,
                 has_file=bool(extract_assignment_files(assignment)),
-                if_reminded=[assignment.due_at is None] * len(config.canvas_remind_hours),
+                if_reminded=[assignment.due_at is None]
+                * len(config.canvas_remind_hours),
             )
         for announcement in await list_announcements(config, course.id):
             announcements[str(course.id)][str(announcement.id)] = AnnouncementRecord(
