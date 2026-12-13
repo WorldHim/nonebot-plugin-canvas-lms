@@ -1,7 +1,7 @@
 [project]
 name = "nonebot-plugin-canvas-lms"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Query Canvas courses, assignments, announcements, and files from QQ, and push updates and deadline reminders"
 readme = "README.md"
 authors = [
     { name = "WorldHim", email = "worldhim@hotmail.com" }
