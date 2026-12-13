@@ -8,6 +8,7 @@ from nonebot_plugin_canvas_lms.core.config import get_canvas_config
 from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
 from nonebot_plugin_canvas_lms.core.keyboard.command import (
     build_command_entry,
+    canvas_command,
     detail_command,
     list_command,
 )
@@ -37,6 +38,10 @@ async def reply_course(args: Namespace, _event: Event):
         build_command_entry(
             list_command(ObjectType.ANNOUNCEMENT, args.course_id),
             label="📢 Announcements list",
+        ),
+        build_command_entry(
+            canvas_command("files"),
+            label="📁 Files",
         ),
     ]
     keyboard = build_keyboard(buttons)
