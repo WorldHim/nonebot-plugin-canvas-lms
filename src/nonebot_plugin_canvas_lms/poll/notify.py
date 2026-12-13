@@ -9,7 +9,7 @@ from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
 from nonebot_plugin_canvas_lms.core.keyboard import (
     MAX_ROWS,
     ButtonEntry,
-    build_keyboard,
+    build_keyboard_rows,
 )
 from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
     AttachmentData,
@@ -25,9 +25,9 @@ from nonebot_plugin_canvas_lms.poll.diff import Event
 from nonebot_plugin_canvas_lms.poll.render import render_event, render_time_reminder
 
 
-def _collect_notify_items(events: list[Event]) -> list[ButtonEntry]:
+def _collect_notify_items(events: list[Event]) -> list[list[ButtonEntry]]:
     """为每份提醒事件生成详情按钮，有附件时再添加附件按钮。"""
-    items: list[ButtonEntry] = []
+    rows: list[list[ButtonEntry]] = []
     for e in events:
         if e.is_removed or e.item_id is None:
             continue
@@ -35,13 +35,13 @@ def _collect_notify_items(events: list[Event]) -> list[ButtonEntry]:
         name = new.get("name") or new.get("title") or "Assignment"
         course_id = e.course_id
         item_id = e.item_id
-        items.append(build_command_entry(
+        row = [build_command_entry(
             detail_command(e.type, course_id, item_id),
             label=f"📄 {name}",
             enter=True,
-        ))
+        )]
         if OBJECT_SPECS[e.type].attachable and new.get("has_file"):
-            items.append(build_attachment_entry(
+            row.append(build_attachment_entry(
                 AttachmentData(
                     src=e.type,
                     course_id=e.course_id,
@@ -49,34 +49,35 @@ def _collect_notify_items(events: list[Event]) -> list[ButtonEntry]:
                 ),
                 raw_label=name,
             ))
-    return items
+        rows.append(row)
+    return rows
 
 
 def _collect_reminder_items(
     current: FullRecord,
     reminders: list[tuple[str, str, int]],
-) -> list[ButtonEntry]:
+) -> list[list[ButtonEntry]]:
     """为每份作业生成详情按钮，有附件时再添加附件按钮。"""
-    items: list[ButtonEntry] = []
+    rows: list[list[ButtonEntry]] = []
     for course_id, assignment_id, _stage in reminders:
         assignment = current.assignments[course_id][assignment_id]
         name = assignment.get("name") or "Assignment"
-        items.append(build_command_entry(
+        row = [build_command_entry(
             detail_command(ObjectType.ASSIGNMENT, course_id, assignment_id),
             label=f"📄 {name}",
             enter=True,
-        ))
-        if not assignment.get("has_file"):
-            continue
-        items.append(build_attachment_entry(
-            AttachmentData(
-                src=ObjectType.ASSIGNMENT,
-                course_id=course_id,
-                item_id=assignment_id,
-            ),
-            raw_label=name,
-        ))
-    return items
+        )]
+        if assignment.get("has_file"):
+            row.append(build_attachment_entry(
+                AttachmentData(
+                    src=ObjectType.ASSIGNMENT,
+                    course_id=course_id,
+                    item_id=assignment_id,
+                ),
+                raw_label=name,
+            ))
+        rows.append(row)
+    return rows
 
 
 def _render_notify(
@@ -98,7 +99,7 @@ def _render_notify(
             blocks.append(f"## {spec.title}")
             blocks.extend(f"- {u}" for u in updates)
     text = MessageSegment.markdown("\n".join(blocks))
-    keyboard = build_keyboard(_collect_notify_items(events), columns=2)
+    keyboard = build_keyboard_rows(_collect_notify_items(events))
     if keyboard is None:
         return Message(text)
     return text + keyboard
@@ -118,7 +119,7 @@ def _render_reminders(
         blocks.append(f"- {line}")
 
     text = MessageSegment.markdown("\n".join(blocks))
-    keyboard = build_keyboard(_collect_reminder_items(current, reminders), columns=2)
+    keyboard = build_keyboard_rows(_collect_reminder_items(current, reminders))
     if keyboard is None:
         return Message(text)
     return text + keyboard
