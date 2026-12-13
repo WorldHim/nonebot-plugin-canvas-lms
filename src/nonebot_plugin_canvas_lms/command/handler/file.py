@@ -23,7 +23,8 @@ async def reply_files(args: Namespace, _event: Event) -> Message:
     """回复指定课程的文件树。"""
     config = get_canvas_config()
     roots = await get_course_files(config, args.course_id)
-    text = MessageSegment.markdown("# 📁 Files\n" + render_file_tree(roots))
+    url = f"{str(config.canvas_base_url).rstrip('/')}/courses/{args.course_id}/files"
+    text = MessageSegment.markdown(f"# [📁 Files]({url})\n" + render_file_tree(roots))
     keyboard = build_keyboard(
         [
             build_command_entry(
