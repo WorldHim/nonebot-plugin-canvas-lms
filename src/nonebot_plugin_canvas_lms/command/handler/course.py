@@ -67,6 +67,12 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
                 label=str(idx),
             )
         )
+    buttons.append(
+        build_command_entry(
+            canvas_command("user"),
+            label="🏠 Home",
+        ),
+    )
     text = MessageSegment.markdown("\n".join(lines))
     keyboard = build_keyboard(buttons, columns=5)
     if keyboard is None:
