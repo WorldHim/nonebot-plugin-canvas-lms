@@ -15,6 +15,8 @@ def _render_course(_courses: dict[str, CourseRecord], event: Event, _tz: tzinfo)
     old, new = event.diff
     rendered_old = render_course(old)
     rendered_new = render_course(new)
+    if rendered_old == rendered_new:
+        return ""
     if event.is_created:
         return rendered_new
     if event.is_removed:
@@ -38,6 +40,8 @@ def _render_assignment(
     old, new = event.diff
     rendered_old = render_assignment(old, tz)
     rendered_new = render_assignment(new, tz)
+    if rendered_old == rendered_new:
+        return ""
     if event.is_created:
         return f"{course_label}{rendered_new}"
     if event.is_removed:
@@ -52,6 +56,8 @@ def _render_announcement(
     old, new = event.diff
     rendered_old = render_announcement(old)
     rendered_new = render_announcement(new)
+    if rendered_old == rendered_new:
+        return ""
     if event.is_created:
         return f"{course_label}{rendered_new}"
     if event.is_removed:
