@@ -1,8 +1,8 @@
 from nonebot import logger
 
-from nonebot_plugin_canvas_lms.api.user import get_current_user
-from nonebot_plugin_canvas_lms.core.config import CanvasConfigError, get_canvas_config
-from nonebot_plugin_canvas_lms.core.errors import (
+from .api.user import get_current_user
+from .core.config import CanvasConfigError, get_canvas_config
+from .core.errors import (
     CanvasAuthError,
     CanvasError,
     CanvasUnavailableError,

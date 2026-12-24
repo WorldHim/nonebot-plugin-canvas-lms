@@ -2,9 +2,9 @@ from collections.abc import Sequence
 
 from canvasapi.discussion_topic import DiscussionTopic
 
-from nonebot_plugin_canvas_lms.core.store import AnnouncementRecord
-from nonebot_plugin_canvas_lms.core.utils import get_field
-from nonebot_plugin_canvas_lms.renderer.html2md import html_to_markdown, truncate_bytes
+from ..core.store import AnnouncementRecord
+from ..core.utils import get_field
+from .html2md import html_to_markdown, truncate_bytes
 
 
 def render_announcement(

@@ -1,16 +1,16 @@
-from nonebot_plugin_canvas_lms.api.announcement import (
+from .announcement import (
     get_announcement,
     list_announcements,
 )
-from nonebot_plugin_canvas_lms.api.assignment import (
+from .assignment import (
     AssignmentBucket,
     get_assignment,
     list_assignments,
 )
-from nonebot_plugin_canvas_lms.api.course import (
+from .course import (
     list_courses,
 )
-from nonebot_plugin_canvas_lms.api.file import (
+from .file import (
     download_file_bytes,
     extract_announcement_files,
     extract_assignment_files,
@@ -18,10 +18,10 @@ from nonebot_plugin_canvas_lms.api.file import (
     get_assignment_files,
     get_course_files,
 )
-from nonebot_plugin_canvas_lms.api.todo import (
+from .todo import (
     list_todo,
 )
-from nonebot_plugin_canvas_lms.api.user import (
+from .user import (
     get_current_user,
 )
 

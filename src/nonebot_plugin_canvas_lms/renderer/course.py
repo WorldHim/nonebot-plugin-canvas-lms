@@ -2,8 +2,8 @@ from collections.abc import Sequence
 
 from canvasapi.course import Course
 
-from nonebot_plugin_canvas_lms.core.store import CourseRecord
-from nonebot_plugin_canvas_lms.core.utils import get_field
+from ..core.store import CourseRecord
+from ..core.utils import get_field
 
 
 def render_course(

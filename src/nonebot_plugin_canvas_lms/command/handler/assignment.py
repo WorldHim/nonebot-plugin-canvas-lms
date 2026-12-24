@@ -4,27 +4,27 @@ from nonebot.adapters import Event
 from nonebot.adapters.qq import Message, MessageSegment
 from nonebot.rule import ArgumentParser
 
-from nonebot_plugin_canvas_lms.api.assignment import (
+from ...api.assignment import (
     AssignmentBucket,
     get_assignment,
     list_assignments,
 )
-from nonebot_plugin_canvas_lms.api.file import extract_assignment_files
-from nonebot_plugin_canvas_lms.api.todo import list_todo
-from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, build_keyboard
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+from ...api.file import extract_assignment_files
+from ...api.todo import list_todo
+from ...core.config import get_canvas_config
+from ...core.keyboard import ButtonEntry, build_keyboard
+from ...core.keyboard.attachment import (
     AttachmentData,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.core.keyboard.command import (
+from ...core.keyboard.command import (
     build_command_entry,
     canvas_command,
     detail_command,
     list_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
-from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
+from ...core.obj_type import OBJECT_SPECS, ObjectType
+from ...renderer.assignment import render_assignment
 
 
 def parse_assignment(parser: ArgumentParser) -> None:

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, CallbackData
-from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
+from ..keyboard import ButtonEntry, CallbackData
+from ..obj_type import OBJECT_SPECS, ObjectType
 
 ATTACHMENT_PREFIX = "att"
 

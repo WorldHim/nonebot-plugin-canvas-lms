@@ -1,7 +1,7 @@
 from canvasapi.current_user import CurrentUser
 
-from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
-from nonebot_plugin_canvas_lms.core.config import Config
+from ..core.config import Config
+from .client import get_canvas, run_canvas_call
 
 
 async def get_current_user(config: Config) -> CurrentUser:

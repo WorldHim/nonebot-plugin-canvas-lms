@@ -1,8 +1,8 @@
 from collections import defaultdict
 
-from nonebot_plugin_canvas_lms.api import *
-from nonebot_plugin_canvas_lms.core.config import Config
-from nonebot_plugin_canvas_lms.core.store import (
+from ..api import *
+from ..core.config import Config
+from ..core.store import (
     AnnouncementRecord,
     AssignmentRecord,
     CourseRecord,

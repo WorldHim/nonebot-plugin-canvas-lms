@@ -1,10 +1,9 @@
-from nonebot_plugin_canvas_lms.command.registry import SubCommand
-from nonebot_plugin_canvas_lms.core.obj_type import (
+from ...core.obj_type import (
     ObjectType,
     get_detail_subcommand,
     get_list_subcommand,
 )
-
+from ..registry import SubCommand
 from .announcement import (
     parse_announcement,
     parse_announcements,

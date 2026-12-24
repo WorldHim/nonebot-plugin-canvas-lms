@@ -3,15 +3,15 @@ from argparse import Namespace
 from nonebot.adapters import Event
 from nonebot.adapters.qq import Message, MessageSegment
 
-from nonebot_plugin_canvas_lms.api.user import get_current_user
-from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
-from nonebot_plugin_canvas_lms.core.keyboard.command import (
+from ...api.user import get_current_user
+from ...core.config import get_canvas_config
+from ...core.keyboard import build_keyboard
+from ...core.keyboard.command import (
     build_command_entry,
     canvas_command,
     list_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
+from ...core.obj_type import ObjectType
 
 
 async def reply_user(_args: Namespace, _event: Event) -> Message:

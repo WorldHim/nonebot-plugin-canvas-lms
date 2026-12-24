@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 from nonebot.adapters import Event
 from nonebot.adapters.qq import Message, MessageSegment
 
-from nonebot_plugin_canvas_lms.core.subscribe import Subscription, edit_subscription
-from nonebot_plugin_canvas_lms.poll.runner import PollStatus, run_poll
+from ...core.subscribe import Subscription, edit_subscription
+from ...poll.runner import PollStatus, run_poll
 
 
 async def reply_subscribe(_args: Namespace, event: Event) -> Message:

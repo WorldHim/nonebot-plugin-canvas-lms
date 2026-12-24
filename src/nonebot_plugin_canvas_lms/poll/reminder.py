@@ -1,12 +1,12 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
-from nonebot_plugin_canvas_lms.core.config import (
+from ..core.config import (
     DEFAULT_REMIND_GRACE_DAYS,
     DEFAULT_REMIND_HOURS,
 )
-from nonebot_plugin_canvas_lms.core.store import AssignmentRecord, FullRecord
-from nonebot_plugin_canvas_lms.core.time import parse_datetime
+from ..core.store import AssignmentRecord, FullRecord
+from ..core.time import parse_datetime
 
 
 def _stage_bounds(

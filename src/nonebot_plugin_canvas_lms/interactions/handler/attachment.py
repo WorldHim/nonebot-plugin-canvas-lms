@@ -4,17 +4,17 @@ from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.qq.models import Media, MessageMarkdown
 from nonebot.matcher import Matcher
 
-from nonebot_plugin_canvas_lms.api.file import (
+from ...api.file import (
     FileInfo,
     download_file_bytes,
     get_announcement_files,
     get_assignment_files,
 )
-from nonebot_plugin_canvas_lms.core.config import Config, get_canvas_config
-from nonebot_plugin_canvas_lms.core.errors import CanvasError
-from nonebot_plugin_canvas_lms.core.keyboard import CallbackData
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import parse_attachment_data
-from nonebot_plugin_canvas_lms.core.obj_type import ObjectType
+from ...core.config import Config, get_canvas_config
+from ...core.errors import CanvasError
+from ...core.keyboard import CallbackData
+from ...core.keyboard.attachment import parse_attachment_data
+from ...core.obj_type import ObjectType
 
 
 async def _upload_file(

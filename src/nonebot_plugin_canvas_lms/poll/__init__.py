@@ -1,8 +1,8 @@
 from nonebot import logger
 from nonebot_plugin_apscheduler import scheduler
 
-from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.poll.runner import run_poll
+from ..core.config import get_canvas_config
+from .runner import run_poll
 
 
 def setup() -> None:

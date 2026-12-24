@@ -1,12 +1,12 @@
 from collections.abc import Callable
 from datetime import tzinfo
 
-from nonebot_plugin_canvas_lms.core.store import CourseRecord, FullRecord
-from nonebot_plugin_canvas_lms.core.time import format_remaining_time, parse_datetime
-from nonebot_plugin_canvas_lms.poll.diff import Event, ObjectType
-from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
-from nonebot_plugin_canvas_lms.renderer.assignment import render_assignment
-from nonebot_plugin_canvas_lms.renderer.course import render_course
+from ..core.store import CourseRecord, FullRecord
+from ..core.time import format_remaining_time, parse_datetime
+from ..renderer.announcement import render_announcement
+from ..renderer.assignment import render_assignment
+from ..renderer.course import render_course
+from .diff import Event, ObjectType
 
 EventRenderer = Callable[[dict[str, CourseRecord], Event, tzinfo], str]
 

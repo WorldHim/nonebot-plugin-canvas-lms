@@ -1,4 +1,4 @@
-from nonebot_plugin_canvas_lms.core.file import TreeNode
+from ..core.file import TreeNode
 
 DIR_ICON = "📂"
 FILE_ICON = "📄"

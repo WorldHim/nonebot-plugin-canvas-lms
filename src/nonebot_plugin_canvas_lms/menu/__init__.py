@@ -1,12 +1,12 @@
-from nonebot_plugin_canvas_lms.menu.api import MenuBot, as_menu_bot, install
-from nonebot_plugin_canvas_lms.menu.register import (
+from .api import MenuBot, as_menu_bot, install
+from .register import (
     MenuSyncResult,
     MenuSyncStatus,
     current_menu,
     setup,
     sync_menu,
 )
-from nonebot_plugin_canvas_lms.menu.schema import (
+from .schema import (
     MAX_ITEM_NAME,
     MAX_ITEMS,
     MAX_SUB_ITEM_NAME,

@@ -3,10 +3,10 @@ from datetime import tzinfo
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.core.store import AssignmentRecord
-from nonebot_plugin_canvas_lms.core.time import format_datetime, parse_datetime
-from nonebot_plugin_canvas_lms.core.utils import get_field
-from nonebot_plugin_canvas_lms.renderer.html2md import html_to_markdown, truncate_bytes
+from ..core.store import AssignmentRecord
+from ..core.time import format_datetime, parse_datetime
+from ..core.utils import get_field
+from .html2md import html_to_markdown, truncate_bytes
 
 
 def _assignment_grade(

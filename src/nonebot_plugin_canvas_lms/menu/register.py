@@ -13,10 +13,10 @@ from nonebot.adapters.qq.exception import ActionFailed, NetworkError
 from nonebot.plugin import get_plugin_config
 from nonebot_plugin_localstore import get_plugin_cache_file
 
-from nonebot_plugin_canvas_lms.core.config import Config
-from nonebot_plugin_canvas_lms.core.keyboard.command import get_command_start
-from nonebot_plugin_canvas_lms.menu.api import as_menu_bot
-from nonebot_plugin_canvas_lms.menu.schema import Menu, build_menu
+from ..core.config import Config
+from ..core.keyboard.command import get_command_start
+from .api import as_menu_bot
+from .schema import Menu, build_menu
 
 if TYPE_CHECKING:
     from pathlib import Path

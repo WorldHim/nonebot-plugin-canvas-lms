@@ -6,14 +6,14 @@ from typing import Any
 
 from nonebot import logger
 
-from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.core.errors import CanvasConfigError, CanvasError
-from nonebot_plugin_canvas_lms.core.store import CourseRecord, update_state
-from nonebot_plugin_canvas_lms.core.subscribe import load_subscription
-from nonebot_plugin_canvas_lms.poll.diff import Event, diff
-from nonebot_plugin_canvas_lms.poll.fetch import fetch
-from nonebot_plugin_canvas_lms.poll.notify import send_notify, send_reminders
-from nonebot_plugin_canvas_lms.poll.reminder import collect_reminders
+from ..core.config import get_canvas_config
+from ..core.errors import CanvasConfigError, CanvasError
+from ..core.store import CourseRecord, update_state
+from ..core.subscribe import load_subscription
+from .diff import Event, diff
+from .fetch import fetch
+from .notify import send_notify, send_reminders
+from .reminder import collect_reminders
 
 _poll_lock = asyncio.Lock()
 

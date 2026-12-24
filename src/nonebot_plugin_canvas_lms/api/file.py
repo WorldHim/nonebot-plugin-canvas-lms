@@ -6,9 +6,9 @@ from canvasapi.assignment import Assignment
 from canvasapi.discussion_topic import DiscussionTopic
 from canvasapi.file import File
 
-from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
-from nonebot_plugin_canvas_lms.core.config import Config
-from nonebot_plugin_canvas_lms.core.file import TreeNode, build_file_tree
+from ..core.config import Config
+from ..core.file import TreeNode, build_file_tree
+from .client import get_canvas, run_canvas_call
 
 MAX_DIRECT_FILE_SIZE = 50 * 1024 * 1024
 DOWNLOAD_TIMEOUT = 60.0

@@ -5,24 +5,24 @@ from nonebot import get_bots
 from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.qq import Message, MessageSegment
 
-from nonebot_plugin_canvas_lms.core.errors import CanvasUnavailableError
-from nonebot_plugin_canvas_lms.core.keyboard import (
+from ..core.errors import CanvasUnavailableError
+from ..core.keyboard import (
     MAX_ROWS,
     ButtonEntry,
     build_keyboard_rows,
 )
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+from ..core.keyboard.attachment import (
     AttachmentData,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.core.keyboard.command import (
+from ..core.keyboard.command import (
     build_command_entry,
     detail_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
-from nonebot_plugin_canvas_lms.core.store import CourseRecord, FullRecord
-from nonebot_plugin_canvas_lms.poll.diff import Event
-from nonebot_plugin_canvas_lms.poll.render import render_event, render_time_reminder
+from ..core.obj_type import OBJECT_SPECS, ObjectType
+from ..core.store import CourseRecord, FullRecord
+from .diff import Event
+from .render import render_event, render_time_reminder
 
 
 def _collect_notify_items(events: list[Event]) -> list[list[ButtonEntry]]:

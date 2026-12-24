@@ -4,24 +4,24 @@ from nonebot.adapters import Event
 from nonebot.adapters.qq import Message, MessageSegment
 from nonebot.rule import ArgumentParser
 
-from nonebot_plugin_canvas_lms.api.announcement import (
+from ...api.announcement import (
     get_announcement,
     list_announcements,
 )
-from nonebot_plugin_canvas_lms.api.file import extract_announcement_files
-from nonebot_plugin_canvas_lms.core.config import get_canvas_config
-from nonebot_plugin_canvas_lms.core.keyboard import build_keyboard
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import (
+from ...api.file import extract_announcement_files
+from ...core.config import get_canvas_config
+from ...core.keyboard import build_keyboard
+from ...core.keyboard.attachment import (
     AttachmentData,
     build_attachment_entry,
 )
-from nonebot_plugin_canvas_lms.core.keyboard.command import (
+from ...core.keyboard.command import (
     build_command_entry,
     detail_command,
     list_command,
 )
-from nonebot_plugin_canvas_lms.core.obj_type import OBJECT_SPECS, ObjectType
-from nonebot_plugin_canvas_lms.renderer.announcement import render_announcement
+from ...core.obj_type import OBJECT_SPECS, ObjectType
+from ...renderer.announcement import render_announcement
 
 
 def parse_announcement(parser: ArgumentParser) -> None:

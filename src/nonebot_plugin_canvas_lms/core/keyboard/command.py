@@ -1,7 +1,7 @@
 from nonebot import get_driver
 
-from nonebot_plugin_canvas_lms.core.keyboard import ButtonEntry, CommandData
-from nonebot_plugin_canvas_lms.core.obj_type import (
+from ..keyboard import ButtonEntry, CommandData
+from ..obj_type import (
     ObjectType,
     get_detail_subcommand,
     get_list_subcommand,

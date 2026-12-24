@@ -3,8 +3,8 @@ from nonebot.plugin import PluginMetadata, require
 require("nonebot_plugin_localstore")
 require("nonebot_plugin_apscheduler")
 
-from nonebot_plugin_canvas_lms.core.config import Config
-from nonebot_plugin_canvas_lms.setup import setup
+from .core.config import Config
+from .setup import setup
 
 __plugin_meta__ = PluginMetadata(
     name="Canvas LMS Assistant",

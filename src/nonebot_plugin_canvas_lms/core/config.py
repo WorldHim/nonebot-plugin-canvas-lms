@@ -6,7 +6,7 @@ from nonebot import logger
 from nonebot.plugin import get_plugin_config
 from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
 
-from nonebot_plugin_canvas_lms.core.errors import CanvasConfigError
+from .errors import CanvasConfigError
 
 DEFAULT_REMIND_HOURS = [24, 12, 6, 3, 0]
 DEFAULT_REMIND_GRACE_DAYS = 90

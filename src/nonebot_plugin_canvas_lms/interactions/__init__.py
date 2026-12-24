@@ -5,9 +5,9 @@ from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.qq import InteractionCreateEvent
 from nonebot.matcher import Matcher
 
-from nonebot_plugin_canvas_lms.core.keyboard import CallbackData, parse_callback_data
-from nonebot_plugin_canvas_lms.core.keyboard.attachment import ATTACHMENT_PREFIX
-from nonebot_plugin_canvas_lms.interactions.handler.attachment import (
+from ..core.keyboard import CallbackData, parse_callback_data
+from ..core.keyboard.attachment import ATTACHMENT_PREFIX
+from .handler.attachment import (
     handle_attachment_button,
 )
 

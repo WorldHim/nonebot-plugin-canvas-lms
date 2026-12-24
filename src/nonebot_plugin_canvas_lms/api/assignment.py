@@ -2,8 +2,8 @@ from enum import StrEnum
 
 from canvasapi.assignment import Assignment
 
-from nonebot_plugin_canvas_lms.api.client import get_canvas, run_canvas_call
-from nonebot_plugin_canvas_lms.core.config import Config
+from ..core.config import Config
+from .client import get_canvas, run_canvas_call
 
 
 class AssignmentBucket(StrEnum):
