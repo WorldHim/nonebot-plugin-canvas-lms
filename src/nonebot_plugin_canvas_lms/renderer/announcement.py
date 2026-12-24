@@ -4,7 +4,6 @@ from canvasapi.discussion_topic import DiscussionTopic
 
 from ..core.store import AnnouncementRecord
 from ..core.utils import get_field
-from .html2md import html_to_markdown, truncate_bytes
 
 
 def render_announcement(
@@ -14,7 +13,7 @@ def render_announcement(
     """渲染公告。
 
     :param a: 公告。
-    :param detailed: 是否显示正文内容。
+    :param detailed: 是否处于详情视图；正文由图片渲染单独处理。
     :returns: 渲染后的公告。
     """
     title = get_field(a, "title")
@@ -22,10 +21,7 @@ def render_announcement(
     text = f"[{title}]({html_url})"
     if get_field(a, "read_state") != "read":
         text = "🔔" + text
-    if not detailed:
-        return text
-    detail = truncate_bytes(html_to_markdown(get_field(a, "message")))
-    return f"{text}\n\n{detail}" if detail else text
+    return text
 
 
 def render_announcements(

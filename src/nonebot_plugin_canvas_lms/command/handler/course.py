@@ -14,13 +14,14 @@ from ...core.keyboard.command import (
 )
 from ...core.obj_type import OBJECT_SPECS, ObjectType
 from ...renderer.course import render_course
+from ..registry import CommandReply
 
 
 def parse_course(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
 
 
-async def reply_course(args: Namespace, _event: Event):
+async def reply_course(args: Namespace, _event: Event) -> CommandReply:
     """回复指定课程的详细信息。"""
     config = get_canvas_config()
     course = await get_course(config, args.course_id)
@@ -46,12 +47,11 @@ async def reply_course(args: Namespace, _event: Event):
     ]
     keyboard = build_keyboard(buttons)
 
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message)
 
 
-async def reply_courses(_args: Namespace, _event: Event) -> Message:
+async def reply_courses(_args: Namespace, _event: Event) -> CommandReply:
     """回复当前 Canvas 用户的课程列表。"""
     config = get_canvas_config()
     courses = await list_courses(config)
@@ -76,6 +76,5 @@ async def reply_courses(_args: Namespace, _event: Event) -> Message:
     )
     text = MessageSegment.markdown("\n".join(lines))
     keyboard = build_keyboard(buttons, columns=5)
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message)

@@ -12,9 +12,10 @@ from ...core.keyboard.command import (
     list_command,
 )
 from ...core.obj_type import ObjectType
+from ..registry import CommandReply
 
 
-async def reply_user(_args: Namespace, _event: Event) -> Message:
+async def reply_user(_args: Namespace, _event: Event) -> CommandReply:
     """回复当前 Canvas 用户的用户名与 id。"""
     user = await get_current_user(get_canvas_config())
     text = MessageSegment.markdown(f"# Hi {user.name}!")
@@ -26,6 +27,5 @@ async def reply_user(_args: Namespace, _event: Event) -> Message:
             build_command_entry(canvas_command("todo"), label="📌 Todo list"),
         ]
     )
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message)

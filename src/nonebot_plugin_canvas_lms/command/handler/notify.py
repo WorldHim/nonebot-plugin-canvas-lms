@@ -6,25 +6,26 @@ from nonebot.adapters.qq import Message, MessageSegment
 
 from ...core.subscribe import Subscription, edit_subscription
 from ...poll.runner import PollStatus, run_poll
+from ..registry import CommandReply
 
 
-async def reply_subscribe(_args: Namespace, event: Event) -> Message:
+async def reply_subscribe(_args: Namespace, event: Event) -> CommandReply:
     """订阅 Canvas 更新通知。"""
     edit_subscription(
         Subscription(
             openid=event.get_user_id(), created_at=datetime.now(UTC).isoformat()
         )
     )
-    return Message("🔔 Canvas notify subscribed.")
+    return CommandReply(message=Message("🔔 Canvas notify subscribed."))
 
 
-async def reply_unsubscribe(_args: Namespace, _event: Event):
+async def reply_unsubscribe(_args: Namespace, _event: Event) -> CommandReply:
     """取消订阅 Canvas 更新通知。"""
     edit_subscription(None)
-    return Message("🔕 Canvas notify unsubscribed.")
+    return CommandReply(message=Message("🔕 Canvas notify unsubscribed."))
 
 
-async def reply_refresh(_args: Namespace, _event: Event) -> Message:
+async def reply_refresh(_args: Namespace, _event: Event) -> CommandReply:
     """手动触发 Canvas 更新检查。"""
     result = await run_poll(manual=True)
     match result.status:
@@ -42,4 +43,4 @@ async def reply_refresh(_args: Namespace, _event: Event) -> Message:
             text = f"📤 Canvas notify sent: {len(result.events or [])} change(s)."
         case PollStatus.FAILED:
             text = f"❌ Canvas poll failed: {result.error}"
-    return Message(text)
+    return CommandReply(message=Message(text))

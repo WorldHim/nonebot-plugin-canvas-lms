@@ -3,7 +3,8 @@ from typing import Annotated
 
 from nonebot import logger
 from nonebot.adapters import Event
-from nonebot.exception import ParserExit
+from nonebot.adapters.qq import MessageSegment
+from nonebot.exception import ActionFailed, NetworkError, ParserExit
 from nonebot.params import ShellCommandArgs
 
 from nonebot_plugin_canvas_lms.command.handler import SUBCOMMANDS
@@ -27,11 +28,19 @@ async def _(
             f"Unknown subcommand: {args.subcommand}\nAvailable: {', '.join(HANDLERS)}"
         )
     try:
-        message = await handler(args, event)
+        result = await handler(args, event)
     except CanvasConfigError as error:
         logger.error(f"Canvas config invalid: {error}")
         await canvas_cmd.finish(str(error))
     except CanvasError as error:
         logger.warning(f"Canvas request failed: {error}")
         await canvas_cmd.finish(str(error))
-    await canvas_cmd.finish(message)
+    await canvas_cmd.send(result.message)
+    for idx, data in enumerate(result.images, 1):
+        try:
+            await canvas_cmd.send(
+                MessageSegment.file_image(data, f"canvas_body_{idx}.png")
+            )
+        except (ActionFailed, NetworkError) as e:
+            logger.warning(f"Cannot send Canvas body image: {e}")
+    await canvas_cmd.finish()

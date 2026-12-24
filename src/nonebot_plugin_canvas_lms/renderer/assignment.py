@@ -6,7 +6,6 @@ from canvasapi.assignment import Assignment
 from ..core.store import AssignmentRecord
 from ..core.time import format_datetime, parse_datetime
 from ..core.utils import get_field
-from .html2md import html_to_markdown, truncate_bytes
 
 
 def _assignment_grade(
@@ -57,7 +56,7 @@ def render_assignment(
     """渲染作业。
 
     :param a: 作业。
-    :param detailed: 是否显示正文内容。
+    :param detailed: 是否处于详情视图；正文由图片渲染单独处理。
     :param tz: 用于展示时间的时区。
     :returns: 渲染后的公告。
     """
@@ -65,10 +64,7 @@ def render_assignment(
     html_url = get_field(a, "html_url")
     extra_info = _assignment_extra_info(a, tz)
     text = f"[{name}]({html_url}) — {extra_info}"
-    if not detailed:
-        return text
-    detail = truncate_bytes(html_to_markdown(get_field(a, "description")))
-    return f"{text}\n\n{detail}" if detail else text
+    return text
 
 
 def render_assignments(

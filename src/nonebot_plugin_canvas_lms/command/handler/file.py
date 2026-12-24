@@ -13,13 +13,14 @@ from ...core.keyboard.command import (
 )
 from ...core.obj_type import ObjectType
 from ...renderer.file import render_file_tree
+from ..registry import CommandReply
 
 
 def parse_files(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
 
 
-async def reply_files(args: Namespace, _event: Event) -> Message:
+async def reply_files(args: Namespace, _event: Event) -> CommandReply:
     """回复指定课程的文件树。"""
     config = get_canvas_config()
     roots = await get_course_files(config, args.course_id)
@@ -33,6 +34,5 @@ async def reply_files(args: Namespace, _event: Event) -> Message:
             ),
         ]
     )
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message)

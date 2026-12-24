@@ -2,6 +2,7 @@ from nonebot.plugin import PluginMetadata, require
 
 require("nonebot_plugin_localstore")
 require("nonebot_plugin_apscheduler")
+require("nonebot_plugin_htmlkit")
 
 from .core.config import Config
 from .setup import setup

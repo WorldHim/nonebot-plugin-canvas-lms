@@ -1,6 +1,6 @@
 from argparse import Namespace
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from nonebot import on_shell_command
 from nonebot.adapters import Event
@@ -8,8 +8,16 @@ from nonebot.adapters.qq import Message
 from nonebot.matcher import Matcher
 from nonebot.rule import ArgumentParser
 
-Handler = Callable[[Namespace, Event], Awaitable[str | Message]]
 ArgumentsAdder = Callable[[ArgumentParser], None]
+
+
+@dataclass(frozen=True, slots=True)
+class CommandReply:
+    message: Message
+    images: list[bytes] = field(default_factory=list)
+
+
+Handler = Callable[[Namespace, Event], Awaitable[CommandReply]]
 
 
 @dataclass(frozen=True, slots=True)

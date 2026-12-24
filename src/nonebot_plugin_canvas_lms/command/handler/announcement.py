@@ -21,7 +21,10 @@ from ...core.keyboard.command import (
     list_command,
 )
 from ...core.obj_type import OBJECT_SPECS, ObjectType
+from ...core.utils import get_field
 from ...renderer.announcement import render_announcement
+from ...renderer.html2pic import render_body_image
+from ..registry import CommandReply
 
 
 def parse_announcement(parser: ArgumentParser) -> None:
@@ -29,12 +32,17 @@ def parse_announcement(parser: ArgumentParser) -> None:
     parser.add_argument("topic_id", type=int, help="the id of the announcement topic")
 
 
-async def reply_announcement(args: Namespace, _event: Event) -> Message:
+async def reply_announcement(args: Namespace, _event: Event) -> CommandReply:
     """回复指定公告的详细信息。"""
     config = get_canvas_config()
     announcement = await get_announcement(config, args.course_id, args.topic_id)
     if announcement is None:
-        return Message("No such announcement.")
+        return CommandReply(message=Message("No such announcement."))
+    image = await render_body_image(
+        get_field(announcement, "message"),
+        config=config,
+        base_url=get_field(announcement, "html_url"),
+    )
     text = MessageSegment.markdown(
         f"## {render_announcement(announcement, detailed=True)}"
     )
@@ -62,21 +70,20 @@ async def reply_announcement(args: Namespace, _event: Event) -> Message:
         )
     keyboard = build_keyboard(buttons)
 
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message, images=[image] if image is not None else [])
 
 
 def parse_announcements(parser: ArgumentParser) -> None:
     parser.add_argument("course_id", type=int, help="the id of the course")
 
 
-async def reply_announcements(args: Namespace, _event: Event) -> Message:
+async def reply_announcements(args: Namespace, _event: Event) -> CommandReply:
     """回复指定课程的公告列表。"""
     config = get_canvas_config()
     announcements = await list_announcements(config, args.course_id)
     if not announcements:
-        return Message("Nothing there.")
+        return CommandReply(message=Message("Nothing there."))
     lines = [f"# {OBJECT_SPECS[ObjectType.ANNOUNCEMENT].title}"]
     buttons = []
     for idx, a in enumerate(announcements, 1):
@@ -95,6 +102,5 @@ async def reply_announcements(args: Namespace, _event: Event) -> Message:
     )
     text = MessageSegment.markdown("\n".join(lines))
     keyboard = build_keyboard(buttons, columns=5)
-    if keyboard is None:
-        return Message(text)
-    return text + keyboard
+    message = Message(text) if keyboard is None else text + keyboard
+    return CommandReply(message=message)

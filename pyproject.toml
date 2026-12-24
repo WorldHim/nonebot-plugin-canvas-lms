@@ -10,7 +10,6 @@ requires-python = ">=3.12"
 dependencies = [
     "canvasapi>=3.6.0",
     "cryptography>=41.0.0",
-    "markdownify>=1.2.4",
     "nonebot-adapter-qq>=1.7.4",
     "nonebot-plugin-apscheduler>=0.5.0",
     "nonebot-plugin-htmlkit>=0.1.0rc5",
