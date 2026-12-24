@@ -1,6 +1,6 @@
 [project]
 name = "nonebot-plugin-canvas-lms"
-version = "1.1.0"
+version = "1.2.0"
 description = "Query Canvas courses, assignments, announcements, and files from QQ, and push updates and deadline reminders"
 readme = "README.md"
 authors = [
